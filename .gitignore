@@ -1,0 +1,23 @@
+# Build
+build/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+
+# Executables / objects
+*.exe
+*.o
+*.obj
+
+# Logs
+*.log
+
+# IDE
+.vscode/
+*.user
+*.suo
+
+# SQLite (runtime DB files)
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
