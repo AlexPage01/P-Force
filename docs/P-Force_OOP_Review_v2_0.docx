@@ -1,0 +1,187 @@
+**P-FORCE  **— Revisione OOP / UML  v2.0
+
+**P-FORCE**
+
+Digital Gym Platform
+
+**REVISIONE CRITICA OOP / UML**
+
+Analisi · Problemi · SOLID · Modello Ottimizzato v2.0
+
+Revisione del documento P-Force_OOP_Model_v1.0
+
+Progetto Universitario  •  Anno Accademico 2024/2025
+
+# **Executive Summary**
+
+Il modello ad oggetti v1.0 di P-Force mostra una gerarchia di ereditarietà ben impostata e un uso corretto di composizione e aggregazione nelle classi di dominio. La separazione tra entità di dominio e layer DAO è solida. Tuttavia, l'analisi individua 14 problemi di design distribuiti su cinque principi SOLID, tre dei quali violati nella forma attuale.
+
+**Verdetto complessivo:  **3 violazioni SOLID critiche (OCP, LSP, ISP), 4 problemi di responsabilità multipla (SRP), 4 problemi di duplicazione strutturale, 3 problemi di accoppiamento. Il modello v1.0 è solido come punto di partenza ma richiede 6 interventi di refactoring prima dell'implementazione.
+
+| **Categoria** | **Problemi** | **Principio SOLID** | **Impatto** | **Interventi** |
+| --- | --- | --- | --- | --- |
+| **Responsabilità multipla** | P-01, P-05, P-06 | **SRP** | **Alto** | AuthService, Facade Cliente |
+| **Dipendenze errate** | P-02, P-10 | **DIP** | **Alto** | AuthService, rimozione Trainer& |
+| **Interfacce generiche** | P-03, P-09 | **ISP + LSP** | **Critico** | Split interfacce |
+| **Duplicazione strutturale** | P-04, P-08, P-12 | **SRP** | **Alto** | Professionista, Assegnazione<T> |
+| **Type code / anti-pattern** | P-07 | **OCP** | **Critico** | Gerarchia Feedback |
+| **Accoppiamento dominio** | P-11, P-13, P-14 | **DIP** | **Basso** | Mapper, rimozione toDTO() |
+
+# **1.  Problemi Individuati**
+
+L'analisi copre tutte le 26 classi e interfacce del modello v1.0, verificando sistematicamente: violazioni SRP, accoppiamenti non necessari, pattern anti-OOP, dipendenze circolari e contratti interfaccia imprecisi. I problemi sono ordinati per gravità decrescente.
+
+**Scala gravità:  **CRITICO = viola un principio SOLID fondamentale, impatta l'implementazione intera · ALTO = duplicazione o responsabilità errata con impatto diretto sulla manutenibilità · MEDIO = odore architetturale migliorabile · BASSO = raffinamento qualitativo
+
+| **ID** | **Classe/i** | **Area OOP** | **Gravità** | **Problema rilevato** | **Impatto concreto** |
+| --- | --- | --- | --- | --- | --- |
+| **P-01** | **Utente** | *SRP / Responsabilità* | **CRITICO** | Utente fa troppe cose contemporaneamente: gestisce dati anagrafici, implementa login/logout/changePassword (IAuthenticable) E dichiara getDashboard() come pure virtual. Tre responsabilità distinte in una sola classe: Entity, AuthService e DashboardProvider. | Aggiungere un nuovo meccanismo di autenticazione (es. OAuth) o un nuovo tipo di dashboard richiede modificare la classe base, violando OCP. Ogni sottoclasse eredita accoppiamento con la logica auth anche se non ne ha bisogno diretto. |
+| **P-02** | **Utente** | *Dipendenza inversa / DIP* | **CRITICO** | Utente implementa direttamente login(), logout(), changePassword() invece di delegare a un AuthService. La classe di dominio conosce il meccanismo di verifica password, il formato dell'hash e la gestione della sessione. | Impossibile testare Utente in isolamento senza simulare l'intero stack auth. Cambiare algoritmo di hashing (da SHA-256 a bcrypt) richiede modificare la classe base Utente, non un service dedicato. |
+| **P-03** | **Trainer / Nutrizionista** | *IContentCreator — ISP* | **CRITICO** | IContentCreator espone creaContenuto(), modificaContenuto(), eliminaContenuto(), assegnaContenuto() come contratto unico. Trainer e Nutrizionista implementano l'interfaccia ma creano contenuti completamente diversi (ProgrammaAllenamento vs PianoNutrizionale). I tipi di ritorno e parametri sono incompatibili: non esiste un tipo base 'Contenuto' nel modello. | Il metodo creaContenuto(dati) ha firma generica ma implementazioni incompatibili. Il Controller non può usare il polimorfismo: deve comunque sapere se parla con un Trainer o un Nutrizionista per interpretare il risultato. L'interfaccia non porta beneficio reale. |
+| **P-04** | **Trainer / Nutrizionista** | *Duplicazione strutturale* | **ALTO** | Trainer e Nutrizionista hanno struttura quasi identica: entrambi possiedono una collection di contenuti (vector<ProgrammaAllenamento> vs vector<PianoNutrizionale>), una lista di clienti (vector<Cliente*>), e metodi analoghi: creazione, modifica, eliminazione, assegnazione, getAderenzaCliente(), getDashboard(). La logica di monitoring è duplicata parola per parola. | Qualsiasi modifica alla logica di monitoring (es. calcolo aderenza) deve essere replicata in due classi. Il rischio di divergenza nel tempo è alto. getDashboard() e getAderenzaCliente() hanno la stessa semantica ma nessun contratto condiviso esplicito. |
+| **P-05** | **Cliente** | *God Class / SRP* | **ALTO** | Cliente aggrega direttamente: ProfiloCliente, vector<Progresso>, vector<Sessione>, vector<AssegnazioneProgramma>, vector<AssegnazionePiano>, vector<Feedback>. Ed espone metodi che gestiscono sessioni, progressi, piani, feedback e assegnazioni. È al tempo stesso un'entità dati, un service per le sessioni e un aggregatore per ogni entità del dominio. | La classe cresce ad ogni nuova funzionalità. Aggiungere un calendario (EXT-05) o le notifiche (EXT-03) significa aggiungere ancora attributi e metodi a Cliente. Impossibile testare la logica delle sessioni senza istanziare l'intero Cliente. |
+| **P-06** | **Sessione** | *Calorie: responsabilità non assegnata* | **ALTO** | Sessione espone getCalorieStimate() come metodo pubblico e calorieStimate come attributo, ma il modello non definisce chi calcola il valore né la formula. avviaSessione() è in Cliente, completa() è in Sessione: la responsabilità del calcolo è spezzata tra le due classi senza un contratto esplicito. | Implementazioni inconsistenti tra team. In RF-06 (revisione v1.1) la formula MET × peso_kg × durata_ore è definita a livello di requisiti, ma non esiste una classe CalcolatoreCalorie o metodo dedicato che la incapsuli. Il peso_kg deve arrivare da ProfiloCliente attraverso Cliente: accoppiamento implicito. |
+| **P-07** | **Feedback** | *Polimorfismo mancato — type code* | **ALTO** | Feedback usa targetType : TargetEnum {programma│piano} + targetId : int per discriminare tra feedback su programma e feedback su piano. Questo è il classico anti-pattern 'type code': un enum che sostituisce la gerarchia di classi. isProgramma()/isPiano() sono method smell. | Aggiungere un terzo tipo di feedback (es. su un esercizio) richiede modificare l'enum, aggiungere un metodo isEsercizio(), e aggiornare tutti i punti in cui si fa switch/if sul tipo. Il compilatore non può garantire l'esaustività. Un design polimorfico eliminerebbe il problema. |
+| **P-08** | **AssegnazioneProgramma / AssegnazionePiano** | *Duplicazione — Template Method* | **MEDIO** | AssegnazioneProgramma e AssegnazionePiano hanno attributi identici (id, cliente, trainer/nutrizionista, dataInizio, dataFine, stato, note) e metodi identici (attiva(), completa(), sospendi(), annulla(), isAttiva(), getDurataGiorni()). La logica delle transizioni di stato è duplicata. | Qualsiasi modifica alle transizioni di stato (es. aggiungere stato 'in_pausa') va replicata in due classi. Non c'è garanzia che rimangano sincronizzate. Un pattern Template Method o una classe base Assegnazione eliminerebbe la duplicazione. |
+| **P-09** | **IMonitorable** | *Interfaccia troppo ampia — ISP* | **MEDIO** | IMonitorable raggruppa getProgressi(), getStorico(), getDashboard(), getAderenza(), getAderenzaSettimanale(). Cliente e Trainer/Nutrizionista implementano l'interfaccia ma con semantiche diverse: getProgressi() per il Cliente restituisce le proprie misurazioni biometriche; per il Trainer restituisce i progressi dei clienti assegnati. Stessa firma, semantica opposta. | Il Controller non può usare IMonitorable in modo uniforme: deve sempre sapere se il receiver è un Cliente o un Trainer per interpretare il risultato. Il polimorfismo è apparente ma non funzionale. |
+| **P-10** | **ProgrammaAllenamento** | *Dipendenza circolare* | **MEDIO** | ProgrammaAllenamento tiene un riferimento diretto Trainer& (attributo privato). Trainer a sua volta tiene vector<ProgrammaAllenamento> (aggregazione). Si crea una dipendenza bidirezionale tra le due classi. | In C++, includere ProgrammaAllenamento.h richiede Trainer.h e viceversa. Si risolve con forward declaration, ma resta un odore architetturale. Eliminare il Trainer& da ProgrammaAllenamento e usare solo id_trainer (come nel DB) elimina il ciclo. |
+| **P-11** | **Admin** | *Classe senza contratto formale — Violazione OCP* | **MEDIO** | Admin estende Utente ma non implementa nessuna interfaccia aggiuntiva. I suoi metodi (gestisciUtenti, backupDatabase, visualizzaLog) non hanno contratti dichiarati. getDashboard() è l'unico override. I metodi operativi sono esposti direttamente senza astrazione. | Aggiungere un nuovo tipo di azione amministrativa richiede modificare Admin direttamente. Non è possibile mockare le operazioni admin nei test. Il ruolo Admin è dichiarato OUT OF SCOPE v1.0 ma il modello OOP lo tratta come completo. |
+| **P-12** | **Nutrizionista** | *aggiungiPasto / aggiungiAlimentoPasto in Nutrizionista* | **MEDIO** | Nutrizionista espone aggiungiPasto(pianoId, nome, ordine) e aggiungiAlimentoPasto(pastoId, alimentoId, grammi) come metodi pubblici. Questi sono metodi di dominio di PianoNutrizionale e Pasto, non del Nutrizionista. Il Nutrizionista diventa un proxy inutile verso l'oggetto di dominio. | PianoNutrizionale ha già aggiungiPasto() e Pasto ha già aggiungiAlimento(). Duplicazione di responsabilità. Viola il principio Tell-Don't-Ask: il Nutrizionista dovrebbe chiedere al Piano di aggiungere un pasto, non eseguirlo lui stesso. |
+| **P-13** | **Tutte le classi dominio** | *toDTO() accoppia dominio con presentazione* | **BASSO** | Ogni classe di dominio espone un metodo toDTO() che produce un DTO per la serializzazione. Il dominio conosce la propria rappresentazione per il layer di persistenza. Questo non è un errore grave ma è un accoppiamento dominio-infrastruttura. | Il layer DAO dovrebbe essere responsabile della mappatura entità→DTO tramite un Mapper dedicato. Con toDTO() nel dominio, ogni cambiamento alla struttura del DTO richiede modificare la classe di dominio. |
+| **P-14** | **Utente** | *ruolo : RuoloEnum nella classe base* | **BASSO** | Utente tiene l'attributo ruolo : RuoloEnum come dato. Ma la gerarchia di classi (Cliente, Trainer, Nutrizionista, Admin) rende il ruolo ridondante: il tipo concreto dell'oggetto già codifica il ruolo. Avere sia la classe concreta che l'enum è duplicazione. | getRuolo() può restituire valori incoerenti con il tipo concreto (un oggetto di tipo Trainer con ruolo='cliente'). Il ruolo è utile solo per la persistenza (STI nel DB), ma nel modello OOP è superfluo e potenzialmente fonte di bug. |
+
+## **1.1  Analisi dettagliata — Problemi CRITICI**
+
+### **P-01/P-02 — Utente: tre responsabilità, una classe**
+
+Utente nella versione attuale è contemporaneamente: (1) un'entità dati con nome, email, passwordHash; (2) un service di autenticazione che implementa login(), logout(), changePassword(); (3) un provider di dashboard con getDashboard() pure virtual. Queste tre responsabilità evolvono per ragioni diverse e con frequenze diverse. La logica auth può cambiare (algoritmo hashing, politica di sessione) senza che l'entità Utente cambi. La struttura della DashboardData può cambiare senza che la logica auth cambi.
+
+**Design smell:  **verificaPassword() è un metodo protected in Utente che conosce il formato dell'hash. Se si passa da SHA-256 a bcrypt, bisogna modificare Utente — la classe base dell'intera gerarchia. Il principio DIP dice che le classi di alto livello (Utente) non devono dipendere dai dettagli (algoritmo hashing).
+
+### **P-03 — IContentCreator: polimorfismo apparente**
+
+IContentCreator dichiara creaContenuto(dati) : Contenuto*. Ma nel modello non esiste nessuna classe base 'Contenuto'. ProgrammaAllenamento e PianoNutrizionale non hanno alcun antenato comune. Il Controller che riceve un IContentCreator* e chiama creaContenuto() ottiene un Contenuto* che deve necessariamente castare per usarlo. Questo significa che il polimorfismo non porta nessun vantaggio: il Controller deve comunque discriminare il tipo concreto.
+
+**Violazione LSP:  **Se Trainer e Nutrizionista sono intercambiabili tramite IContentCreator*, allora usarli in modo indistinto dovrebbe produrre risultati coerenti. Ma non è così: creaContenuto() restituisce oggetti completamente diversi. Il principio di Liskov è violato.
+
+### **P-07 — Feedback: il classico anti-pattern ****'****type code****'**
+
+La presenza di targetType : TargetEnum + targetId : int è il segnale classico che una gerarchia di classi è stata sostituita da un discriminatore enum. Ogni volta che il codice fa if(isProgramma()) oppure switch(targetType), sta implementando manualmente il dispatch che il compilatore farebbe automaticamente con il polimorfismo. Aggiungere un terzo tipo di feedback (es. su un esercizio) richiede: modificare l'enum, aggiungere isEsercizio(), aggiornare tutti i punti switch — nessuno dei quali viene segnalato dal compilatore se dimenticato.
+
+# **2.  Verifica Principi SOLID**
+
+La tabella seguente verifica sistematicamente i cinque principi SOLID sul modello v1.0 e propone la correzione per ciascuna violazione.
+
+| **Principio** | **Nome** | **Violazione attuale** | **Soluzione proposta** | **Stato** |
+| --- | --- | --- | --- | --- |
+| **SRP** | **Single Responsibility** | Utente fa Entity + Auth + Dashboard Provider | Separa AuthService. Usa SessioneManager e ProgressoTracker in Cliente. | **PARZIALE** |
+| **OCP** | **Open / Closed** | Feedback richiede modifica enum per nuovi tipi. IContentCreator richiede modifica per nuovi contenuti. | FeedbackProgramma/FeedbackPiano come classi separate. IProgrammaManager/IPianoNutrizionaleManager. | **VIOLATO** |
+| **LSP** | **Liskov Substitution** | Trainer e Nutrizionista sono intercambiabili tramite IContentCreator ma i tipi di ritorno li rendono incompatibili. | Interfacce separate con tipi corretti. Classe base Professionista per comportamenti comuni. | **VIOLATO** |
+| **ISP** | **Interface Segregation** | IMonitorable combina semantiche diverse per Cliente e Trainer. IContentCreator è troppo generica. | IClienteMonitorable e IProfessionistaMonitorable. IProgrammaManager e IPianoNutrizionaleManager. | **VIOLATO** |
+| **DIP** | **Dependency Inversion** | Utente implementa direttamente la logica auth. Cliente conosce dettagli di Sessione e Progresso. | AuthService come dipendenza iniettata in Utente. SessioneManager come collaboratore di Cliente. | **PARZIALE** |
+
+# **3.  Miglioramenti Proposti**
+
+I miglioramenti sono ordinati per priorità. Quelli ad alta priorità devono essere applicati prima di iniziare l'implementazione C++. Quelli a media priorità migliorano la manutenibilità a lungo termine. Quelli a bassa priorità sono raffinamenti architetturali opzionali per un progetto universitario.
+
+| **ID** | **Miglioramento** | **Problemi** | **Priorità** | **Descrizione** | **Beneficio** |
+| --- | --- | --- | --- | --- | --- |
+| **M-01** | **Estrai AuthService** | P-01,P-02 | **Alta** | Rimuovere login(), logout(), changePassword() da Utente. Creare AuthService (classe standalone) che riceve un Utente e verifica le credenziali. Utente diventa pura entità dati + getDashboard(). | Utente testabile senza stack auth. Cambio algoritmo hashing = modifica solo AuthService. Rispetto di SRP e DIP. |
+| **M-02** | **Splitta IContentCreator in due interfacce specifiche** | P-03 | **Alta** | Eliminare IContentCreator generica. Introdurre IProgrammaManager (per Trainer: creaProgramma, modificaProgramma, eliminaProgramma, assegnaProgramma) e IPianoNutrizionaleManager (per Nutrizionista: creaPiano, modificaPiano, eliminaPiano, assegnaPiano). Tipi di ritorno e parametri diventano concreti. | Il Controller può usare il tipo corretto a compile-time. Nessun cast. Il polimorfismo diventa reale e verificabile. |
+| **M-03** | **Introduci classe base Professionista** | P-04 | **Alta** | Estrarre la struttura comune di Trainer e Nutrizionista in una classe astratta Professionista : Utente. Professionista porta: vector<Cliente*> clientiAssegnati, getClientiAssegnati(), getAderenzaCliente(), getDashboard() come pure virtual. Trainer e Nutrizionista ereditano da Professionista aggiungendo solo ciò che è specifico. | Eliminazione duplicazione. getAderenzaCliente() definita una volta sola. Se si aggiunge un terzo ruolo professionale (es. Fisioterapista) basta estendere Professionista senza toccare Trainer o Nutrizionista. |
+| **M-04** | **Decomponi Cliente con pattern Facade** | P-05 | **Alta** | Cliente diventa Facade con responsabilità ridotta: tiene solo ProfiloCliente e delega. Estrarre SessioneManager (gestione avvio/completamento sessioni), ProgressoTracker (inserimento e calcolo progressi), FeedbackManager (feedback su contenuti). Cliente li aggrega e li espone come entry-point. | Ogni componente è testabile in isolamento. Aggiungere notifiche (EXT-03) = aggiungere NotificaManager senza toccare Cliente. Rispetto di SRP. |
+| **M-05** | **Sostituisci type-code Feedback con gerarchia** | P-07 | **Alta** | Eliminare targetType : TargetEnum da Feedback. Creare classe base astratta Feedback con id, cliente, voto, commento, dataFeedback, getVoto(), getTarget() : string. Derivare FeedbackProgramma (riferimento a ProgrammaAllenamento) e FeedbackPiano (riferimento a PianoNutrizionale). | Aggiungere FeedbackEsercizio = nuova classe, zero modifiche alle esistenti. OCP rispettato. isProgramma()/isPiano() eliminati. Il compilatore forza la gestione di ogni tipo. |
+| **M-06** | **Classe base Assegnazione con Template Method** | P-08 | **Alta** | Creare classe base astratta Assegnazione<T> con attributi comuni (id, cliente, dataInizio, dataFine, stato, note) e metodi comuni (attiva(), completa(), sospendi(), annulla(), isAttiva(), getDurataGiorni()). La logica di transizione di stato è implementata una volta sola in Assegnazione. AssegnazioneProgramma e AssegnazionePiano ereditano aggiungendo solo il riferimento al contenuto specifico. | Logica di stato definita una volta. Aggiungere nuovo stato 'in_pausa' = modifica solo Assegnazione. Entrambe le sottoclassi restano in sync automaticamente. |
+| **M-07** | **Splitta IMonitorable per semantica** | P-09 | **Media** | Eliminare IMonitorable unica. Introdurre IClienteMonitorable (getProgressiPersonali(), getStoricoSessioni(), getAderenzaPersonale()) implementata solo da Cliente, e IProfessionistaMonitorable (getProgressiCliente(id), getStoricoCliente(id), getAderenzaCliente(id)) implementata da Professionista (quindi Trainer e Nutrizionista). | Il polimorfismo diventa reale: il Controller sa esattamente cosa ottiene. Nessuna ambiguità sulla semantica di getProgressi(). |
+| **M-08** | **Rimuovi Trainer****&**** da ProgrammaAllenamento** | P-10 | **Media** | Sostituire il riferimento Trainer& in ProgrammaAllenamento con solo int idTrainer (chiave esterna, come nel DB). ProgrammaAllenamento non conosce più Trainer. Il Controller o il DAO si occupano di risolvere l'id quando necessario. | Ciclo di dipendenza eliminato. ProgrammaAllenamento è compilabile senza Trainer.h. Più facile da serializzare e testare. |
+| **M-09** | **Muovi aggiungiPasto/aggiungiAlimento su oggetti corretti** | P-12 | **Media** | Rimuovere aggiungiPasto() e aggiungiAlimentoPasto() da Nutrizionista. Il Nutrizionista chiama piano.aggiungiPasto() e pasto.aggiungiAlimento() direttamente (già definiti in PianoNutrizionale e Pasto). Nutrizionista diventa orchestratore, non esecutore. | Eliminazione duplicazione. PianoNutrizionale è l'unica fonte di verità sulla propria struttura. Tell-Don't-Ask rispettato. |
+| **M-10** | **Introduci Mapper layer tra dominio e DTO** | P-13 | **Bassa** | Rimuovere toDTO() da tutte le classi di dominio. Creare un layer Mapper (es. UtenteMapper, SessioneMapper) nel package infrastructure/ che trasforma entità in DTO e viceversa. Il dominio non conosce la propria rappresentazione esterna. | Il dominio è puro. Cambiare la struttura del DTO non richiede toccare le classi di dominio. Mapper è testabile in isolamento. |
+| **M-11** | **Rimuovi ruolo : RuoloEnum da Utente** | P-14 | **Bassa** | Eliminare l'attributo ruolo da Utente nel modello OOP. Usare il tipo concreto (dynamic_cast o visitor) per determinare il ruolo a runtime. Mantenere il ruolo solo nel DB (colonna utenti.ruolo) per la ricostruzione da persistenza. | Impossibile avere un Trainer con ruolo='cliente'. Il tipo dell'oggetto è la fonte di verità. Zero ridondanza tra gerarchia e attributo. |
+
+**Nota implementativa:  **I miglioramenti M-01÷M-06 sono obbligatori per rispettare SOLID. M-07÷M-09 sono fortemente consigliati. M-10÷M-11 sono opzionali nel contesto universitario ma dimostrano maturità architetturale se inclusi nella relazione tecnica.
+
+## **3.1  Pattern di design introdotti**
+
+### **Pattern 1 — Strategy: AuthService**
+
+Estrarre la logica di autenticazione da Utente in un AuthService separato segue il pattern Strategy: l'algoritmo di verifica credenziali è incapsulato in una classe dedicata e può essere sostituito senza toccare la gerarchia. In C++, AuthService riceve un IHasher come dipendenza iniettata nel costruttore. Cambiare da SHA-256 a bcrypt = cambiare l'implementazione di IHasher.
+
+### **Pattern 2 — Template Method: Assegnazione****<****T****>**
+
+AssegnazioneProgramma e AssegnazionePiano condividono il 95% della logica: la macchina a stati (attivo→completato/sospeso/annullato), il calcolo della durata, la verifica isAttiva(). Il Template Method definisce lo scheletro dell'algoritmo nella classe base e lascia alle sottoclassi solo i dettagli specifici (il riferimento al contenuto). In C++, Assegnazione<T> è un template class dove T è il tipo del contenuto assegnato.
+
+### **Pattern 3 — Facade: Cliente scomposto**
+
+Cliente con 6 attributi collection e 11 metodi è un candidato classico per il pattern Facade. Cliente resta il punto d'ingresso unificato (getDashboard(), getProfilo()) ma delega le responsabilità specifiche a manager dedicati: SessioneManager gestisce avvio/completamento/pausa delle sessioni e il calcolo delle calorie, ProgressoTracker gestisce l'inserimento misurazioni e il calcolo BMI (che ora non deve più stare in un trigger DB anonimo), FeedbackManager gestisce la creazione e modifica del feedback con le regole di business (finestra 7 giorni).
+
+### **Pattern 4 — Gerarchia polimorfica: Feedback**
+
+Sostituire il type-code enum con una gerarchia è il refactoring più classico dell'OOP. Feedback astratta definisce il contratto (getVoto(), getTarget()). FeedbackProgramma e FeedbackPiano implementano getTarget() in modo specifico. Il Controller che deve mostrare il target del feedback chiama semplicemente f->getTarget() senza if/switch. Se si aggiunge FeedbackEsercizio, si aggiunge solo una nuova classe: zero modifiche al codice esistente. OCP rispettato.
+
+# **4.  Diagramma UML Ottimizzato — v2.0**
+
+Il diagramma seguente mostra il modello ottimizzato con tutte le modifiche applicate. Le classi NEW sono le aggiunte. Le note indicano cosa è stato rimosso rispetto alla v1.0.
+
+| ┌─────────────────────────────────────────────────────────────────────────────────┐   │              «interface»  IAuthenticable                                        │   │  + verificaCredenziali(email, pwd) : bool                                       │   │  + generaSessione(userId) : SessionToken                                        │   │  + invalida(token) : void                                                        │   └──────────────────────────────┬──────────────────────────────────────────────────┘                                  │ <<implements>>                       ┌──────────▼──────────┐                       │    AuthService       │  ← NEW: estratto da Utente                       │─────────────────────│                       │- hasher: IHasher     │  ← dipendenza iniettata                       │─────────────────────│                       │+login(email,pwd)     │                       │+logout(token)        │                       │+changePassword(...)  │                       └─────────────────────┘   ┌───────────────────────────────────────────────────────────────────────────────┐   │                       «abstract class»  Utente                               │   │  RIMOSSO: login/logout/changePassword  (→ AuthService)                       │   │  RIMOSSO: ruolo : RuoloEnum  (ridondante con tipo concreto)                  │   ├───────────────────────────────────────────────────────────────────────────────┤   │  - id : int   - nome : string   - email : string                             │   │  - passwordHash : string   - attivo : bool   - dataRegistr. : DateTime       │   ├───────────────────────────────────────────────────────────────────────────────┤   │  + getId() / getNomeCompleto() / getEmail() / isAttivo()                     │   │  + getDashboard() : DashboardData = 0   [pure virtual]                       │   │  + toEntity() : UtenteEntity            [per persistenza via Mapper]         │   └──────┬──────────────┬──────────────────────────┬───────────────┘          │extends       │extends                   │extends   ┌──────▼──────┐ ┌─────▼──────────────────────────────────────────┐ ┌───────▼──────┐   │   Cliente   │ │         «abstract»  Professionista  ← NEW      │ │    Admin     │   │─────────────│ │─────────────────────────────────────────────── │ │──────────────│   │ (vedi sotto)│ │- clientiAssegnati : vector<int>  ← solo id     │ │(OOS v1.0)    │   └─────────────┘ │─────────────────────────────────────────────── │ └──────────────┘                   │+ getClientiAssegnati() : vector<int>            │                   │+ getAderenzaCliente(id) : AderenzaReport        │                   │+ getDashboard() = 0  [pure virtual]             │                   └─────────────────┬──────────────────┘                     extends│                  │extends               ┌────────────▼───┐   ┌──────────▼──────────────┐               │    Trainer     │   │     Nutrizionista        │               │────────────────│   │─────────────────────────│               │«IProgrammaMgr» │   │«IPianoNutrizionaleMgr»  │               │────────────────│   │─────────────────────────│               │+creaProgramma()│   │+creaPiano()             │               │+assegna()      │   │+assegna()               │               └────────────────┘   │+inviaConsiglio()        │                                    └─────────────────────────┘   ┌──────────────────────────────────────────────────────────────────────────┐   │   Cliente  (decomposizione con Facade pattern)                           │   │──────────────────────────────────────────────────────────────────────────│   │  - profilo : unique_ptr<ProfiloCliente>                                  │   │  - sessioneManager  : unique_ptr<SessioneManager>    ← NEW              │   │  - progressoTracker : unique_ptr<ProgressoTracker>   ← NEW              │   │  - feedbackManager  : unique_ptr<FeedbackManager>    ← NEW              │   │──────────────────────────────────────────────────────────────────────────│   │  + avviaSessione(...) → delega a sessioneManager                         │   │  + aggiungiProgresso(...) → delega a progressoTracker                    │   │  + lasciaFeedback(...) → delega a feedbackManager                        │   │  + getDashboard() : DashboardData  [override]                            │   └──────────────────────────────────────────────────────────────────────────┘   ┌─────────────────────────────────────────────────────────────────────────────┐   │   «abstract»  Feedback  ← sostituisce type-code                            │   │  - id, cliente, voto, commento, dataFeedback                               │   │  + getVoto(), getTarget() : string = 0   [pure virtual]                   │   └──────────────────┬──────────────────────────┬────────────────────────────┘            extends   │                           │  extends   ┌──────────────────▼───┐        ┌──────────────▼─────────┐   │  FeedbackProgramma   │        │    FeedbackPiano        │   │  - programma :       │        │  - piano :              │   │    ProgrammaAllenamento&      │    PianoNutrizionale&   │   │  + getTarget() : str │        │  + getTarget() : str   │   └──────────────────────┘        └─────────────────────────┘   ┌────────────────────────────────────────────────────────────────────────────┐   │  «abstract»  Assegnazione<T>  ← Template Method                          │   │  - id, idCliente, dataInizio, dataFine, stato, note                       │   │  + attiva() / completa() / sospendi() / annulla()  ← implementati UNA VOLTA│   │  + isAttiva() / getDurataGiorni()                                         │   └───────────────────┬───────────────────────────┬───────────────────────────┘             extends   │                           │  extends   ┌──────────────────▼──────┐      ┌──────────────▼──────────────────┐   │  AssegnazioneProgramma  │      │       AssegnazionePiano          │   │  - programma : Prog.&   │      │  - piano : PianoNutr.&          │   │  - trainer   : int      │      │  - nutrizionista : int          │   └─────────────────────────┘      └─────────────────────────────────┘   ┌──────────────────────────────────────────────────────────────────────────────┐   │  Mapper Layer  ← sostituisce toDTO() nelle classi di dominio                │   │  UtenteMapper       :: Utente       → UtenteDTO                             │   │  SessioneMapper     :: Sessione     → SessioneDTO                           │   │  ProgrammaMapper    :: Programma    → ProgrammaDTO                          │   │  Il dominio NON conosce i DTO. Il Mapper è nel layer infrastructure/.       │   └──────────────────────────────────────────────────────────────────────────────┘ |
+| --- |
+
+# **5.  Confronto v1.0 vs v2.0**
+
+La tabella seguente confronta elemento per elemento il modello originale con il modello ottimizzato. Il rosso indica ciò che viene rimosso o corretto. Il verde indica la soluzione proposta.
+
+| **Elemento** | **v1.0 (originale)** | **v2.0 (ottimizzato)** |
+| --- | --- | --- |
+| **Utente** | abstract class: entity + auth + dashboard | abstract class: solo entity + getDashboard(). Auth → AuthService. |
+| **AuthService** | Non esiste (auth implementata in Utente) | Nuova classe standalone. Implementa IAuthenticable. Testabile. |
+| **Professionista** | Non esiste (Trainer e Nutrizionista indipendenti) | Nuova classe astratta. Porta clientiAssegnati e monitoring comuni. |
+| **Trainer** | Implementa IContentCreator generica | Implementa IProgrammaManager (specifica). Eredita da Professionista. |
+| **Nutrizionista** | Implementa IContentCreator generica. Ha aggiungiPasto(). | Implementa IPianoNutrizionaleManager. aggiungiPasto() → sul Piano. |
+| **Cliente** | God class: 6 attributi collection, 11 metodi misti | Facade: ProfiloCliente + 3 manager dedicati (Sessione, Progresso, Feedback). |
+| **Feedback** | Type-code: targetType enum + isProgramma()/isPiano() | Gerarchia: Feedback astratta → FeedbackProgramma, FeedbackPiano. |
+| **Assegnazione** | Due classi separate con logica duplicata | Classe base astratta Assegnazione<T> con Template Method. |
+| **IContentCreator** | Interfaccia unica con firma generica | Eliminata. Sostituita da IProgrammaManager e IPianoNutrizionaleManager. |
+| **IMonitorable** | Interfaccia unica con semantica ambigua | Spezzata in IClienteMonitorable e IProfessionistaMonitorable. |
+| **toDTO()** | Metodo in ogni classe di dominio | Rimosso dal dominio. Mapper layer dedicato in infrastructure/. |
+| **ruolo : RuoloEnum** | Attributo in Utente (ridondante con tipo concreto) | Rimosso dal modello OOP. Mantenuto solo nel DB per persistenza STI. |
+| **ProgrammaAllenamento** | Tiene Trainer& (dipendenza circolare) | Sostituito con int idTrainer. Ciclo eliminato. |
+
+# **6.  Checklist di Implementazione**
+
+Prima di scrivere una riga di C++, applicare le modifiche in questo ordine:
+
+### **Fase 1 — Obbligatoria (prima dell****'****implementazione)**
+
+- [ ] M-01 — Crea AuthService con IHasher. Rimuovi login/logout/changePassword da Utente.
+
+- [ ] M-02 — Crea IProgrammaManager e IPianoNutrizionaleManager. Elimina IContentCreator.
+
+- [ ] M-03 — Crea classe astratta Professionista tra Utente e Trainer/Nutrizionista.
+
+- [ ] M-05 — Crea gerarchia Feedback → FeedbackProgramma + FeedbackPiano. Elimina enum.
+
+- [ ] M-06 — Crea classe base Assegnazione<T>. AssegnazioneProgramma e AssegnazionePiano ereditano.
+
+- [ ] M-08 — Sostituisci Trainer& in ProgrammaAllenamento con int idTrainer.
+
+### **Fase 2 — Fortemente consigliata (prima della consegna)**
+
+- [ ] M-04 — Decomposizione Cliente con SessioneManager, ProgressoTracker, FeedbackManager.
+
+- [ ] M-07 — Splitta IMonitorable in IClienteMonitorable e IProfessionistaMonitorable.
+
+- [ ] M-09 — Rimuovi aggiungiPasto/aggiungiAlimentoPasto da Nutrizionista.
+
+### **Fase 3 — Opzionale (per voto massimo)**
+
+- [ ] M-10 — Introduci Mapper layer. Rimuovi toDTO() dalle classi di dominio.
+
+- [ ] M-11 — Rimuovi ruolo : RuoloEnum da Utente nel modello OOP.
+
+# **Appendice — Registro delle Revisioni**
+
+| **Versione** | **Data** | **Descrizione** | **Autore** |
+| --- | --- | --- | --- |
+| **v1.0** | 2024/2025 | Prima emissione modello OOP: 26 classi/interfacce, gerarchia utenti, dominio fitness e nutrizione. | Team P-Force |
+| **v2.0** | 2024/2025 | Revisione critica OOP: 14 problemi individuati, 11 miglioramenti proposti. AuthService, Professionista, Assegnazione<T>, Feedback polimorfico, Facade Cliente, split interfacce SOLID. | Rev. OOP Senior |
+
+	Revisione OOP — Ingegneria del Software  2024/2025	OOP · SOLID · Design Patterns

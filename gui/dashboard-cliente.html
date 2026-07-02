@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>P-Force — Dashboard Cliente</title>
+  <link rel="stylesheet" href="dashboard-cliente.css" />
+</head>
+<body>
+
+  <div class="app-shell">
+
+    <!-- =====================================================================
+         SIDEBAR
+    ====================================================================== -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar__logo">
+        <span class="sidebar__logo-mark">P</span>
+        <span class="sidebar__logo-name">P-Force</span>
+      </div>
+
+      <nav class="sidebar__nav" aria-label="Navigazione principale">
+        <div class="nav-section-label">Principale</div>
+
+        <button class="nav-item nav-item--active" data-section="overview" type="button">
+          <svg class="nav-item__icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+          Dashboard
+        </button>
+
+        <button class="nav-item" data-section="allenamenti" type="button">
+          <svg class="nav-item__icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v16M18 4v16M3 8h3M18 8h3M3 16h3M18 16h3"/><line x1="6" y1="12" x2="18" y2="12"/></svg>
+          Allenamenti
+        </button>
+
+        <button class="nav-item" data-section="nutrizione" type="button">
+          <svg class="nav-item__icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c-3.87 0-7-3.13-7-7 0-3.53 2.61-6.44 6-6.93V5c0-.55.45-1 1-1s1 .45 1 1v3.07c3.39.49 6 3.4 6 6.93 0 3.87-3.13 7-7 7z"/></svg>
+          Nutrizione
+        </button>
+
+        <button class="nav-item" data-section="progressi" type="button">
+          <svg class="nav-item__icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Progressi
+        </button>
+
+        <button class="nav-item" data-section="feedback" type="button">
+          <svg class="nav-item__icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Feedback
+        </button>
+
+        <div class="nav-divider"></div>
+        <div class="nav-section-label">Account</div>
+
+        <button class="nav-item" data-section="profilo" type="button">
+          <svg class="nav-item__icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Profilo
+        </button>
+
+        <!-- href="login.html" resta come fallback (funziona anche se JS
+             fallisce a caricare); il click viene intercettato in JS per
+             chiamare prima POST /api/auth/logout — altrimenti, con
+             SessionManager singleton mono-sessione, la sessione resterebbe
+             attiva lato server e login.html rimbalzerebbe l'utente dritto
+             in dashboard (vedi checkExistingSession in login.js). -->
+        <a class="nav-item" href="login.html" id="logoutLink">
+          <svg class="nav-item__icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Esci
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Overlay mobile per chiudere la sidebar -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- =====================================================================
+         MAIN CONTENT
+    ====================================================================== -->
+    <div class="main-wrap">
+
+      <!-- TOPBAR -->
+      <header class="topbar">
+        <button class="topbar__menu-btn" id="menuBtn" aria-label="Apri menu" aria-expanded="false">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+
+        <div class="topbar__greeting">
+          <div class="topbar__greeting-title">Ciao, <span id="userName">Mario</span> <span aria-hidden="true">👋</span></div>
+          <div class="topbar__greeting-date" id="todayDate">Lunedì 29 giugno 2026</div>
+        </div>
+
+        <div class="topbar__actions">
+          <button class="icon-btn" id="notifBtn" aria-label="Notifiche" aria-haspopup="true" aria-expanded="false">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="icon-btn__dot" id="notifDot" hidden></span>
+          </button>
+          <div class="avatar" id="userAvatar">MR</div>
+        </div>
+      </header>
+
+      <!-- CONTENT SCROLLABLE -->
+      <main class="content">
+
+        <!-- ===================================================================
+             SEZIONE: OVERVIEW (KPI riassuntivi di tutte le aree)
+        =================================================================== -->
+        <section class="page-section page-section--active" id="section-overview" aria-labelledby="overviewTitle">
+          <h1 class="sr-only" id="overviewTitle">Dashboard</h1>
+
+          <div class="kpi-grid">
+            <div class="kpi-card kpi-card--red">
+              <div class="kpi-card__label">Sessioni settimana</div>
+              <div class="kpi-card__value">—</div>
+              <div class="kpi-card__sub">Non ancora disponibile</div>
+            </div>
+            <div class="kpi-card kpi-card--green">
+              <div class="kpi-card__label">Aderenza piano</div>
+              <div class="kpi-card__value">—</div>
+              <div class="kpi-card__sub">Non ancora disponibile</div>
+            </div>
+            <div class="kpi-card kpi-card--amber">
+              <div class="kpi-card__label">Kcal oggi</div>
+              <div class="kpi-card__value">—</div>
+              <div class="kpi-card__sub">Non ancora disponibile</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-card__label">Peso attuale</div>
+              <div class="kpi-card__value" id="ovwPesoValue">—</div>
+              <div class="kpi-card__sub" id="ovwPesoSub">Nessuna misurazione</div>
+            </div>
+          </div>
+
+          <div class="two-col-grid">
+            <!-- Programma in evidenza — popolato da JS (GET /api/workout/storico) -->
+            <article class="card card--accent" id="ovwProgramCard">
+              <div class="card__accent-bar"></div>
+              <div class="empty-state">
+                <div class="empty-state__title">Caricamento programma…</div>
+              </div>
+            </article>
+
+            <!-- Notifiche: nessun sistema di notifiche collegato al backend -->
+            <article class="card">
+              <div class="card__header card__header--simple">
+                <h2 class="card__title">Notifiche recenti</h2>
+              </div>
+              <div class="empty-state">
+                <div class="empty-state__title">Nessuna notifica</div>
+                <p class="empty-state__hint">Le notifiche non sono ancora collegate al backend.</p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             SEZIONE: ALLENAMENTI (schede allenamento)
+        =================================================================== -->
+        <section class="page-section" id="section-allenamenti" aria-labelledby="allenamentiTitle" hidden>
+          <div class="section-head">
+            <div>
+              <h1 class="section-head__title" id="allenamentiTitle">I tuoi allenamenti</h1>
+              <p class="section-head__subtitle">Programma attivo e storico sessioni.</p>
+            </div>
+          </div>
+
+          <!-- Programma attivo dettagliato — popolato da JS (GET /api/workout/storico) -->
+          <article class="card card--accent" id="allenamentiActiveCard" style="margin-bottom: var(--space-lg)">
+            <div class="card__accent-bar"></div>
+            <div class="empty-state">
+              <div class="empty-state__title">Caricamento programma…</div>
+            </div>
+          </article>
+
+          <!-- Tabs: sessione oggi / scheda completa / storico -->
+          <div class="tabs" role="tablist" aria-label="Vista allenamenti">
+            <button class="tab tab--active" role="tab" aria-selected="true" data-tab="sessione-oggi" type="button">Sessione di oggi</button>
+            <button class="tab" role="tab" aria-selected="false" data-tab="scheda-completa" type="button">Scheda completa</button>
+            <button class="tab" role="tab" aria-selected="false" data-tab="storico" type="button">Storico assegnazioni</button>
+          </div>
+
+          <!-- Tab panel: Sessione di oggi — popolata da JS con dati reali
+               (GET /api/workout/sessione-oggi) e azioni live (avvia/salva/
+               completa/interrompi, vedi sezione 14b di dashboard-cliente.js) -->
+          <div class="tab-panel tab-panel--active" id="tab-sessione-oggi" role="tabpanel">
+            <div id="sessioneOggiContainer">
+              <article class="card">
+                <div class="empty-state">
+                  <div class="empty-state__title">Caricamento…</div>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- Tab panel: Scheda completa — stesso limite: nessun backend per i giorni/slot esercizio -->
+          <div class="tab-panel" id="tab-scheda-completa" role="tabpanel" hidden>
+            <article class="card">
+              <div class="empty-state">
+                <div class="empty-state__title">Scheda dettagliata non disponibile</div>
+                <p class="empty-state__hint">Il dettaglio giorni/esercizi del programma non è ancora collegato al backend.</p>
+              </div>
+            </article>
+          </div>
+
+          <!-- Tab panel: Storico assegnazioni — popolato da JS con dati reali
+               (GET /api/workout/storico restituisce assegnazioni programma,
+               non singole sessioni: non esiste ancora un log sessione-per-sessione) -->
+          <div class="tab-panel" id="tab-storico" role="tabpanel" hidden>
+            <article class="card">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr><th>Programma</th><th>Trainer</th><th>Periodo</th><th>Stato</th></tr>
+                  </thead>
+                  <tbody id="storicoAssegnazioniBody">
+                    <tr><td colspan="4">Caricamento…</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             SEZIONE: NUTRIZIONE (piani alimentari)
+        =================================================================== -->
+        <section class="page-section" id="section-nutrizione" aria-labelledby="nutrizioneTitle" hidden>
+          <div class="section-head">
+            <div>
+              <h1 class="section-head__title" id="nutrizioneTitle">Il tuo piano alimentare</h1>
+              <p class="section-head__subtitle">Il tuo piano alimentare, i pasti e la ripartizione dei macronutrienti.</p>
+            </div>
+          </div>
+
+          <!-- Popolata da JS con dati reali (GET /api/nutrition/piano-attivo).
+               Nessuna vista "aderenza": lo schema non traccia i pasti
+               effettivamente consumati, solo il piano prescritto — vedi
+               commento in dashboard-cliente.js sezione Nutrizione. -->
+          <div id="nutrizioneContainer">
+            <article class="card">
+              <div class="empty-state">
+                <div class="empty-state__title">Caricamento…</div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             SEZIONE: PROGRESSI (misurazioni e grafici)
+        =================================================================== -->
+        <section class="page-section" id="section-progressi" aria-labelledby="progressiTitle" hidden>
+          <div class="section-head">
+            <div>
+              <h1 class="section-head__title" id="progressiTitle">I tuoi progressi</h1>
+              <p class="section-head__subtitle">Monitora peso, misurazioni e foto nel tempo.</p>
+            </div>
+            <button class="btn btn--primary btn--sm" id="addMeasureBtn" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Nuova misurazione
+            </button>
+          </div>
+
+          <div class="kpi-grid kpi-grid--4" id="progressiKpiGrid">
+            <div class="kpi-card">
+              <div class="kpi-card__label">Peso attuale</div>
+              <div class="kpi-card__value" id="kpiPesoValue">—</div>
+              <div class="kpi-card__sub" id="kpiPesoSub">Nessuna misurazione</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-card__label">Massa grassa stim.</div>
+              <div class="kpi-card__value" id="kpiGrassaValue">—</div>
+              <div class="kpi-card__sub" id="kpiGrassaSub">—</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-card__label">Massa magra</div>
+              <div class="kpi-card__value" id="kpiMagraValue">—</div>
+              <div class="kpi-card__sub" id="kpiMagraSub">—</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-card__label">BMI</div>
+              <div class="kpi-card__value" id="kpiBmiValue">—</div>
+              <div class="kpi-card__sub" id="kpiBmiSub">—</div>
+            </div>
+          </div>
+
+          <article class="card" style="margin-bottom: var(--space-lg)">
+            <div class="card__header card__header--simple">
+              <h2 class="card__title">Andamento peso</h2>
+            </div>
+            <div class="line-chart-wrap" id="weightChartWrap">
+              <div class="empty-state">
+                <div class="empty-state__title">Caricamento…</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card__header card__header--simple">
+              <h2 class="card__title">Storico misurazioni</h2>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Data</th><th>Peso</th><th>Massa grassa</th><th>Massa magra</th><th>Note</th><th aria-label="Azioni"></th></tr>
+                </thead>
+                <tbody id="storicoMisurazioniBody">
+                  <tr><td colspan="6">Caricamento…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- ===================================================================
+             SEZIONE: FEEDBACK
+        =================================================================== -->
+        <section class="page-section" id="section-feedback" aria-labelledby="feedbackTitle" hidden>
+          <div class="section-head">
+            <div>
+              <h1 class="section-head__title" id="feedbackTitle">Feedback</h1>
+              <p class="section-head__subtitle">Lascia un feedback sui contenuti completati e leggi quelli ricevuti dal tuo trainer.</p>
+            </div>
+          </div>
+
+          <div class="tabs" role="tablist" aria-label="Vista feedback">
+            <button class="tab tab--active" role="tab" aria-selected="true" data-tab="da-lasciare" type="button">Da lasciare</button>
+            <button class="tab" role="tab" aria-selected="false" data-tab="ricevuti" type="button">Ricevuti</button>
+            <button class="tab" role="tab" aria-selected="false" data-tab="i-tuoi" type="button">I tuoi feedback</button>
+          </div>
+
+          <!-- Tab: contenuti completati su cui lasciare feedback.
+               Derivato lato client incrociando GET /api/workout/storico
+               (assegnazioni con stato='completato') con GET /api/feedback/miei
+               (per escludere quelle già valutate) — non esiste un endpoint
+               dedicato /api/feedback/da-lasciare sul backend. -->
+          <div class="tab-panel tab-panel--active" id="tab-da-lasciare" role="tabpanel">
+            <div class="stack" id="pendingFeedbackList">
+              <article class="card">
+                <div class="empty-state">
+                  <div class="empty-state__title">Caricamento…</div>
+                </div>
+              </article>
+            </div>
+
+            <article class="card" id="feedbackFormCard" style="margin-top: var(--space-lg)" hidden>
+              <div class="card__header card__header--simple">
+                <h2 class="card__title" id="feedbackFormTarget">—</h2>
+                <span class="badge badge--blue">Programma</span>
+              </div>
+
+              <form class="feedback-form" id="feedbackForm">
+                <div class="rating-input" role="radiogroup" aria-label="Valutazione da 1 a 5 stelle" id="ratingInput">
+                  <button class="rating-input__star" type="button" data-rating="1" aria-label="1 stella" aria-pressed="false">★</button>
+                  <button class="rating-input__star" type="button" data-rating="2" aria-label="2 stelle" aria-pressed="false">★</button>
+                  <button class="rating-input__star" type="button" data-rating="3" aria-label="3 stelle" aria-pressed="false">★</button>
+                  <button class="rating-input__star" type="button" data-rating="4" aria-label="4 stelle" aria-pressed="false">★</button>
+                  <button class="rating-input__star" type="button" data-rating="5" aria-label="5 stelle" aria-pressed="false">★</button>
+                  <span class="rating-input__label" id="ratingLabel">Seleziona una valutazione</span>
+                </div>
+
+                <label class="field__label" for="feedbackText" style="margin-top: var(--space-md); display:block">Il tuo commento</label>
+                <textarea
+                  class="textarea"
+                  id="feedbackText"
+                  name="feedbackText"
+                  placeholder="Racconta la tua esperienza con questo programma..."
+                  maxlength="500"
+                  rows="4"
+                ></textarea>
+                <div class="textarea-counter"><span id="charCount">0</span>/500</div>
+
+                <button class="btn btn--primary" type="submit" id="submitFeedbackBtn">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                  Invia feedback
+                </button>
+                <p class="field__hint" style="margin-top: 6px">
+                  Puoi modificare il feedback entro 7 giorni dalla pubblicazione.
+                </p>
+              </form>
+            </article>
+          </div>
+
+          <!-- Tab: feedback ricevuti dal trainer/nutrizionista — nessun
+               modello/endpoint backend per feedback in questa direzione
+               (FeedbackController gestisce solo cliente → programma/piano) -->
+          <div class="tab-panel" id="tab-ricevuti" role="tabpanel" hidden>
+            <article class="card">
+              <div class="empty-state">
+                <div class="empty-state__title">Nessun feedback ricevuto</div>
+                <p class="empty-state__hint">Questa funzionalità non è ancora disponibile sul backend.</p>
+              </div>
+            </article>
+          </div>
+
+          <!-- Tab: i feedback lasciati dal cliente — popolato da JS (GET /api/feedback/miei) -->
+          <div class="tab-panel" id="tab-i-tuoi" role="tabpanel" hidden>
+            <div class="stack" id="myFeedbackList">
+              <article class="card">
+                <div class="empty-state">
+                  <div class="empty-state__title">Caricamento…</div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             SEZIONE: PROFILO — GET/POST /api/profilo/*, POST /api/auth/cambia-password
+             La voce di navigazione "Profilo" esisteva già in sidebar ma non
+             portava a nessuna sezione (nessun #section-profilo, nessun JS):
+             corretto insieme al cablaggio backend (vedi src/main.cpp).
+        =================================================================== -->
+        <section class="page-section" id="section-profilo" aria-labelledby="profiloTitle" hidden>
+          <div class="section-head">
+            <div>
+              <h1 class="section-head__title" id="profiloTitle">Profilo</h1>
+              <p class="section-head__subtitle">Gestisci le tue informazioni personali e l'accesso al tuo account.</p>
+            </div>
+          </div>
+
+          <article class="card" id="profiloIdentityCard" style="margin-bottom: var(--space-lg)">
+            <div class="empty-state">
+              <div class="empty-state__title">Caricamento…</div>
+            </div>
+          </article>
+
+          <div class="two-col-grid" style="margin-bottom: var(--space-lg)">
+            <article class="card" id="profiloAccountCard">
+              <div class="empty-state">
+                <div class="empty-state__title">Caricamento…</div>
+              </div>
+            </article>
+            <article class="card" id="profiloFisiciCard">
+              <div class="empty-state">
+                <div class="empty-state__title">Caricamento…</div>
+              </div>
+            </article>
+          </div>
+
+          <article class="card" id="profiloNoteCard" style="margin-bottom: var(--space-lg)">
+            <div class="empty-state">
+              <div class="empty-state__title">Caricamento…</div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card__header card__header--simple">
+              <h2 class="card__title">Sicurezza</h2>
+            </div>
+            <div class="profile-security-row">
+              <div>
+                <div class="profile-security-row__label">Password</div>
+                <p class="field__hint" style="margin-top: 2px">Cambia la password usata per accedere al tuo account.</p>
+              </div>
+              <button class="btn btn--primary btn--sm" type="button" id="changePasswordBtn">Cambia password</button>
+            </div>
+          </article>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: Nuova misurazione — POST /api/progressi/nuova-misurazione
+       (endpoint già cablato lato backend; mancava solo il form. La data non
+       è selezionabile: il server registra sempre la misurazione a "oggi",
+       vedi ProgressController::registraProgresso — al più una misurazione
+       al giorno per cliente, vincolo UNIQUE(id_utente, data_misura)).
+  ====================================================================== -->
+  <div class="modal-overlay" id="measureModalOverlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="measureModalTitle">
+      <div class="modal__header">
+        <h2 class="modal__title" id="measureModalTitle">Nuova misurazione</h2>
+        <button class="modal__close" type="button" id="measureModalCloseBtn" aria-label="Chiudi">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <form class="modal__body" id="measureForm" novalidate>
+        <div class="field" id="fieldPeso">
+          <label class="field__label" for="measurePeso">Peso (kg) *</label>
+          <input class="field__input" type="number" id="measurePeso" name="pesoKg"
+                 step="0.1" min="10" max="500" inputmode="decimal"
+                 placeholder="es. 78.5" required aria-required="true" aria-describedby="pesoError" />
+          <span class="field__error" id="pesoError" role="alert" aria-live="polite"></span>
+        </div>
+
+        <div class="field" id="fieldGrassa">
+          <label class="field__label" for="measureGrassa">Massa grassa (%)</label>
+          <input class="field__input" type="number" id="measureGrassa" name="massaGrassaPct"
+                 step="0.1" min="0" max="100" inputmode="decimal" placeholder="opzionale" aria-describedby="grassaError" />
+          <span class="field__error" id="grassaError" role="alert" aria-live="polite"></span>
+        </div>
+
+        <div class="field" id="fieldMagra">
+          <label class="field__label" for="measureMagra">Massa magra (kg)</label>
+          <input class="field__input" type="number" id="measureMagra" name="massaMagraKg"
+                 step="0.1" min="0" max="400" inputmode="decimal" placeholder="opzionale" aria-describedby="magraError" />
+          <span class="field__error" id="magraError" role="alert" aria-live="polite"></span>
+        </div>
+
+        <div class="field" id="fieldNote">
+          <label class="field__label" for="measureNote">Note</label>
+          <textarea class="textarea" id="measureNote" name="note" maxlength="500" rows="3" placeholder="opzionale"></textarea>
+          <div class="textarea-counter"><span id="measureNoteCount">0</span>/500</div>
+        </div>
+
+        <div class="modal__actions">
+          <button class="btn btn--secondary" type="button" id="measureCancelBtn">Annulla</button>
+          <button class="btn btn--primary" type="submit" id="measureSaveBtn">
+            <span class="btn__text">Salva misurazione</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: Cambia password — POST /api/auth/cambia-password
+       (utente già autenticato: richiede la password attuale come prova di
+       identità, diverso dal flusso "password dimenticata" di recovery.html)
+  ====================================================================== -->
+  <div class="modal-overlay" id="passwordModalOverlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="passwordModalTitle">
+      <div class="modal__header">
+        <h2 class="modal__title" id="passwordModalTitle">Cambia password</h2>
+        <button class="modal__close" type="button" id="passwordModalCloseBtn" aria-label="Chiudi">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <form class="modal__body" id="passwordForm" novalidate>
+        <div class="field" id="fieldPwdAttuale">
+          <label class="field__label" for="pwdAttuale">Password attuale *</label>
+          <input class="field__input" type="password" id="pwdAttuale" name="passwordAttuale"
+                 autocomplete="current-password" required aria-required="true" aria-describedby="pwdAttualeError" />
+          <span class="field__error" id="pwdAttualeError" role="alert" aria-live="polite"></span>
+        </div>
+
+        <div class="field" id="fieldPwdNuova">
+          <label class="field__label" for="pwdNuova">Nuova password *</label>
+          <input class="field__input" type="password" id="pwdNuova" name="nuovaPassword"
+                 autocomplete="new-password" required aria-required="true" aria-describedby="pwdNuovaError" />
+          <span class="field__error" id="pwdNuovaError" role="alert" aria-live="polite"></span>
+        </div>
+
+        <div class="field" id="fieldPwdConferma">
+          <label class="field__label" for="pwdConferma">Conferma nuova password *</label>
+          <input class="field__input" type="password" id="pwdConferma" name="confermaPassword"
+                 autocomplete="new-password" required aria-required="true" aria-describedby="pwdConfermaError" />
+          <span class="field__error" id="pwdConfermaError" role="alert" aria-live="polite"></span>
+        </div>
+
+        <div class="modal__actions">
+          <button class="btn btn--secondary" type="button" id="passwordCancelBtn">Annulla</button>
+          <button class="btn btn--primary" type="submit" id="passwordSaveBtn">
+            <span class="btn__text">Cambia password</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="dashboard-cliente.js" defer></script>
+</body>
+</html>

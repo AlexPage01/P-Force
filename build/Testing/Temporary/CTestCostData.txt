@@ -1,0 +1,16 @@
+DatabaseIntegrationTest.BE01_ApreConnessioneEAttivaForeignKeys 11 0.00549285
+DatabaseIntegrationTest.BE03_TriggerCodeMappaEmailGiaRegistrata 11 0.00555683
+DatabaseIntegrationTest.DB01_EmailDuplicataCaseInsensitive 11 0.00546462
+DatabaseIntegrationTest.DB05_MassaMagraNonSuperaPesoTotale 11 0.00532837
+DatabaseIntegrationTest.DB06_DataMisurazioneFuturaRifiutata 11 0.00535181
+DatabaseIntegrationTest.DB10_BmiCalcolatoDalTriggerNonDaCpp 11 0.00547192
+DatabaseManagerStandalone.BE02_PathNonValidoLanciaEccezionePulita 11 0.00115061
+ValidatorStandalone.BE04_RifiutaEmailVuotaSenzaQueryDb 11 0.0010224
+PasswordHasher.HashIsSaltedAndNonDeterministic 11 0.0669794
+PasswordHasher.SerializeFormatIsWellFormed 11 0.0337237
+PasswordHasher.VerifySucceedsWithCorrectPassword 11 0.0670926
+PasswordHasher.VerifyFailsWithWrongPassword 11 0.0666878
+PasswordHasher.NeedsRehashFalseOnFreshHash 11 0.0342236
+PasswordHasher.NeedsRehashTrueOnOutdatedIterations 11 0.0341747
+PasswordHasher.VerifyThrowsOnCorruptedHash 11 0.000942545
+---

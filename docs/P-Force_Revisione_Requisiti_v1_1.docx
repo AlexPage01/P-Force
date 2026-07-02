@@ -1,0 +1,242 @@
+**P-FORCE  **— Revisione Critica dei Requisiti  v1.0
+
+**P-FORCE**
+
+Digital Gym Platform
+
+**REVISIONE CRITICA DEI REQUISITI**
+
+Analisi Docente · Problemi · Miglioramenti · Requisiti Corretti
+
+Corso di Ingegneria del Software  •  Anno Accademico 2024/2025
+
+Revisione del documento P-Force_Analisi_Requisiti_v1.0
+
+# **Executive Summary**
+
+Il documento di Analisi dei Requisiti v1.0 di P-Force dimostra una struttura professionale solida e una buona copertura delle funzionalità principali indicate nella traccia. La classificazione per priorità è coerente, i requisiti non funzionali sono pertinenti e la struttura Use Case è ben articolata. Tuttavia, l'analisi critica evidenzia 16 problemi di varia gravità che devono essere risolti prima che il documento possa considerarsi completo per la consegna universitaria.
+
+**Sintesi valutazione:  **3 problemi CRITICI (requisiti di sicurezza mancanti e contraddizioni con il modello OOP), 4 ALTI (ambiguità implementative con impatto diretto sul codice), 5 MEDI (requisiti incompleti e casi limite non coperti), 4 BASSI (qualità documentale migliorabile).
+
+| **Gravità** | **Problemi rilevati** | **Miglioramenti proposti** | **RF nuovi / modificati** |
+| --- | --- | --- | --- |
+| **CRITICO** | **3** | 4 | RF-02b, RF-16, RF-17 (OOS) |
+| **ALTO** | **4** | 3 | RF-05, RF-06 (revisione), RF-13 (revisione) |
+| **MEDIO** | **5** | 5 | RF-08b, RF-11b, RF-15 (revisione) |
+| **BASSO** | **4** | 3 | RNF-11 (nuovo) |
+| **TOTALE** | **16** | **14** | 8 RF interessati |
+
+# **1.  Problemi Individuati**
+
+La tabella seguente elenca tutti i problemi rilevati nell'analisi, classificati per gravità. Per ciascuno è indicato il tipo (requisito mancante, ambiguità, caso limite, contraddizione) e l'impatto concreto sull'implementazione.
+
+**Scala di gravità:  **CRITICO = blocca la correttezza o sicurezza del sistema · ALTO = impatta l'implementazione senza soluzione ovvia · MEDIO = incompleto ma workaround esistente · BASSO = qualità documentale
+
+| **ID** | **Area** | **Tipo** | **Gravità** | **Problema rilevato** | **Impatto** |
+| --- | --- | --- | --- | --- | --- |
+| **P-01** | Autenticazione | *Requisito mancante* | **CRITICO** | Nessun requisito definisce la politica di recovery dell'account: cosa accade se un utente dimentica la password? Il sistema non prevede email di reset, domande di sicurezza né admin reset. | Un utente reale che perde le credenziali non ha alcun percorso di recupero. Blocca completamente l'accesso all'account. |
+| **P-02** | RBAC / Autorizzazione | *Requisito mancante* | **CRITICO** | Manca un requisito di autorizzazione verticale: il sistema non specifica i controlli che impediscono a un Cliente di accedere alle API di un Trainer o viceversa. RF-02 descrive solo l'autenticazione (chi sei), non l'autorizzazione (cosa puoi fare). | Senza autorizzazione lato backend un cliente potrebbe invocare la creazione di un programma o leggere dati di altri utenti. Vulnerabilità di sicurezza grave. |
+| **P-03** | Ruolo Admin | *Attore mancante* | **CRITICO** | La traccia non cita un ruolo Admin, ma il modello OOP lo introduce (classe Admin con backupDB, gestisciUtenti, cambiaRuolo). Nessun RF copre la gestione degli utenti da parte di un amministratore di sistema. | Se l'Admin è implementato nel codice ma non nei requisiti, il suo comportamento è indefinito. Qualunque commissione troverà una contraddizione immediata. |
+| **P-04** | Gestione Profilo | *Caso limite mancante* | **ALTO** | RF-03 permette di modificare nome, foto e obiettivi, ma non specifica: (a) cosa succede se l'email viene modificata (ri-verifica?), (b) se la password può essere cambiata da profilo, (c) se un account può essere disattivato o cancellato (GDPR). | Rischio di inconsistenza dati (email duplicata), impossibilità di cambio password autonomo, non conformità GDPR per mancanza di diritto all'oblio. |
+| **P-05** | Tracciamento Sessioni | *Ambiguità* | **ALTO** | RF-06 descrive la registrazione della sessione ma non chiarisce: chi calcola le calorie stimate (frontend, backend, trigger DB)? Con quale formula? È una stima fissa o dipende dal peso del cliente e dal tipo di esercizio? | Implementazioni diverse tra team, risultati incoerenti, impossibilità di valutare la correttezza in sede di esame. |
+| **P-06** | Assegnazione Programmi | *Caso limite mancante* | **ALTO** | RF-13 prevede l'assegnazione di programmi, ma non specifica: un cliente può avere più programmi attivi contemporaneamente? Un trainer può assegnare programmi di un altro trainer? Cosa succede se un programma assegnato viene eliminato dal trainer? | Conflitti di dati nel DB, comportamento indefinito dell'applicazione in scenari reali comuni. |
+| **P-07** | Feedback | *Requisito incompleto* | **ALTO** | RF-11 consente feedback su programmi completati, ma: (a) un cliente può modificare o eliminare il suo feedback? (b) il feedback è visibile al trainer prima o solo dopo la pubblicazione? (c) esiste un sistema di moderazione? (d) il feedback su piani nutrizionali è previsto nella traccia ma non nei RF. | Il modello DB prevede feedback anche sui piani (tabella feedback con id_piano nullable), ma nessun RF lo richiede esplicitamente. Disallineamento documentazione-implementazione. |
+| **P-08** | Consigli Giornalieri | *Ambiguità* | **MEDIO** | RF-08 non distingue tra consigli generati automaticamente dal sistema e consigli inseriti manualmente dal nutrizionista. Sono due funzionalità molto diverse: la prima richiede logica algoritmica, la seconda è CRUD puro. | Ambiguità sull'effort implementativo. Il DB prevede solo inserimento manuale (consiglio_giornaliero), ma il RF lascia intendere automazione. |
+| **P-09** | Monitoraggio Progressi | *Requisito incompleto* | **MEDIO** | RF-09 cita 'grafici e statistiche: peso, frequenza, performance nel tempo', ma non specifica: chi inserisce i dati peso? Il cliente stesso? Il trainer? C'è un intervallo minimo tra misurazioni? Il BMI è calcolato automaticamente o inserito manualmente? | Il trigger trg_calcola_bmi nel DB calcola il BMI automaticamente, ma nessun RF lo documenta. Funzionalità implementata ma non specifica. |
+| **P-10** | Storico Attività | *Requisito vago* | **MEDIO** | RF-10 definisce lo 'storico attività' come elenco cronologico, ma non chiarisce: qual è il periodo massimo di retention? Lo storico è cancellabile dall'utente? Comprende solo sessioni o anche piani e consigli? Il professionista vede lo storico completo o solo il periodo di sua competenza? | Implementazione ambigua. Privacy concerns se lo storico pre-assegnazione è visibile al trainer attuale. |
+| **P-11** | Piani Nutrizionali | *Caso limite mancante* | **MEDIO** | RF-07 non specifica: un cliente può avere più piani nutrizionali attivi simultaneamente? Cosa accade se il piano scade (data_fine in assegnazioni_piani)? Il cliente può rifiutare un piano assegnato? | Comportamento non definito per scenari comuni. Il DB supporta stati multipli (attivo/sospeso/annullato) ma nessun RF descrive le transizioni di stato. |
+| **P-12** | Libreria Esercizi | *Requisito ambiguo* | **MEDIO** | RF-15 permette al Trainer di gestire la libreria esercizi, ma non specifica: la libreria è globale (condivisa tra tutti i trainer) o privata per trainer? Un trainer può modificare esercizi creati da un altro? Chi può eliminare esercizi usati in programmi attivi? | Il DB usa ON DELETE RESTRICT sugli esercizi, il che blocca l'eliminazione. Ma nessun RF descrive questo vincolo all'utente né prevede un messaggio di errore appropriato. |
+| **P-13** | Notifiche | *Requisito assente* | **MEDIO** | La traccia originale non menziona notifiche, ma il sistema prevede consigli giornalieri e assegnazioni che nel mondo reale richiedono notifica. Nessun RF definisce se e come l'utente viene avvisato di nuove assegnazioni o consigli ricevuti. | I consigli nella tabella consiglio_giornaliero hanno una colonna 'letto', ma nessun RF definisce il meccanismo di notifica né chi visualizza i non-letti. |
+| **P-14** | Concorrenza e transazioni | *RNF mancante* | **BASSO** | Nessun RNF specifica il comportamento in caso di accesso concorrente alla stessa risorsa (es. due trainer che modificano lo stesso programma simultaneamente). Il PRAGMA WAL è configurato ma non documentato nei requisiti. | In un contesto desktop mono-utente è basso rischio, ma manca documentazione della scelta e del limite. |
+| **P-15** | Backup e persistenza | *RNF mancante* | **BASSO** | Nessun RNF specifica la strategia di backup del file SQLite. RNF-08 garantisce disponibilità offline al 100% ma non tratta la perdita dati (file corrotto, disco pieno, shutdown improvviso durante scrittura). | Per un progetto universitario è accettabile, ma una nota formale migliora la qualità del documento. |
+| **P-16** | Internazionalizzazione | *RNF mancante* | **BASSO** | Il sistema usa testi hardcoded in italiano (nomi pasti, categorie, obiettivi) senza alcun riferimento a localizzazione. Non è un problema oggi, ma non è documentato come vincolo esplicito. | Basso impatto pratico nel contesto universitario. Da documentare come out-of-scope esplicito. |
+
+## **1.1  Analisi dettagliata — Problemi CRITICI**
+
+### **P-01 — Mancanza di Recovery Account**
+
+La traccia originale specifica 'gli utenti devono potersi registrare e accedere tramite credenziali personali' ma non menziona cosa accade in caso di credenziali dimenticate. In un sistema desktop locale senza email server, la soluzione pratica è la generazione di una password temporanea visualizzata a schermo, gestita dall'Admin in v1.0 e automatizzata in v2.0.
+
+**Raccomandazione:  **Aggiungere RF-16 con meccanismo di reset password. Questo requisito è atteso da qualsiasi commissione d'esame che testi il sistema.
+
+### **P-02 — Autenticazione vs Autorizzazione**
+
+RF-02 confonde i due concetti fondamentali di sicurezza. L'autenticazione risponde a 'chi sei?'; l'autorizzazione risponde a 'cosa puoi fare?'. Un sistema che implementa solo l'autenticazione ma non l'autorizzazione è vulnerabile: dopo il login, qualsiasi richiesta viene accettata indipendentemente dal ruolo.
+
+In C++ con architettura MVC, l'autorizzazione si implementa nei Controller: ogni metodo del Controller verifica che la sessione corrente abbia il ruolo richiesto prima di eseguire l'operazione. Questo controllo deve essere un requisito esplicito.
+
+**Raccomandazione:  **Separare RF-02 in RF-02a (autenticazione) e RF-02b (autorizzazione RBAC). Aggiungere una matrice ruolo-permesso come artefatto dell'analisi.
+
+### **P-03 — Admin: in scope o out of scope?**
+
+La traccia della startup non cita mai un ruolo amministrativo, ma il modello OOP già prodotto introduce la classe Admin con metodi come backupDatabase(), gestisciUtenti(), cambiaRuolo(). Questa contraddizione è pericolosa: durante la presentazione, la commissione noterà immediatamente che il codice implementa qualcosa di non documentato.
+
+**Raccomandazione:  **Aggiungere una nota esplicita: 'Il ruolo Admin è previsto nell'architettura software per future esigenze operative ma è OUT OF SCOPE per la versione 1.0 universitaria. La classe è presente nel modello OOP come estensione pianificata (EXT-09).'
+
+# **2.  Miglioramenti Suggeriti**
+
+I miglioramenti sono classificati per priorità di implementazione. Quelli ad alta priorità devono essere integrati nella versione corretta del documento. Quelli a media priorità migliorano significativamente la qualità accademica. Quelli a bassa priorità possono essere inseriti come note o appendici.
+
+| **ID** | **Area** | **Priorità** | **Miglioramento proposto** | **Beneficio atteso** |
+| --- | --- | --- | --- | --- |
+| **M-01** | Struttura RF | **Alta** | Aggiungere una colonna 'Verificabilità' a ogni RF con il criterio di accettazione misurabile. Es: RF-01 è verificato se l'utente appare nella tabella utenti con email unica e ruolo valorizzato. | Trasforma i requisiti da descrizioni narrative a test cases eseguibili. Fondamentale per la fase di collaudo. |
+| **M-02** | Autenticazione | **Alta** | Introdurre RF-16: Recupero Account. 'L'utente può richiedere il reset della password fornendo l'email registrata. Il sistema genera una password temporanea o mostra un form di modifica protetto da token a scadenza.' | Copre un caso d'uso primario mancante. Rende il sistema autosufficiente senza intervento admin. |
+| **M-03** | Autorizzazione | **Alta** | Separare RF-02 in due requisiti distinti: RF-02a Autenticazione (verifica identità) e RF-02b Autorizzazione (controllo accessi per ruolo). Documentare esplicitamente la matrice ruolo-permesso. | Chiarisce l'architettura di sicurezza. Permette di testare i due aspetti separatamente. |
+| **M-04** | Ruolo Admin | **Alta** | Decidere esplicitamente: il ruolo Admin è in scope o out of scope per v1.0? Se in scope, aggiungere RF-17 (gestione utenti), RF-18 (log sistema), RF-19 (backup). Se out of scope, rimuoverlo dal modello OOP o segnalarlo come EXT-09. | Elimina la contraddizione tra requisiti e modello OOP. Evita domande imbarazzanti durante la presentazione. |
+| **M-05** | Calcolo Calorie | **Alta** | Aggiungere RF-06b: 'Il sistema stima le calorie bruciate per sessione usando la formula MET × peso_kg × durata_ore, con valori MET predefiniti per categoria esercizio.' Documentare la fonte della formula. | Rende verificabile e giustificabile il calcolo. Evita implementazioni arbitrarie. |
+| **M-06** | Transizioni di Stato | **Alta** | Aggiungere diagrammi di stato per: (a) Sessione {in_corso → completata / interrotta}, (b) AssegnazioneProgramma {attivo → completato / sospeso / annullato}, (c) AssegnazionePiano. Documentare le transizioni permesse e chi le può attivare. | Elimina ambiguità implementativa. I diagrammi di stato sono una parte standard dell'analisi OO universitaria. |
+| **M-07** | Privacy / GDPR | **Media** | Aggiungere RNF-11: 'Il sistema permette l'eliminazione definitiva dell'account e di tutti i dati associati (diritto all'oblio, GDPR Art.17). L'eliminazione è logica (flag attivo=0) per l'integrità storica dei dati aggregati.' | Aggiunge valore accademico. Dimostra consapevolezza delle normative vigenti. |
+| **M-08** | Libreria Esercizi | **Media** | Chiarire in RF-15 la visibilità della libreria: 'Gli esercizi sono condivisi in una libreria globale. Ogni trainer può creare nuovi esercizi. Un esercizio può essere modificato o eliminato solo dal suo creatore, salvo che sia in uso in programmi attivi.' | Elimina ambiguità sull'ownership degli esercizi e giustifica il vincolo ON DELETE RESTRICT nel DB. |
+| **M-09** | Feedback su Piani | **Media** | Aggiungere RF-11b: 'I clienti possono lasciare una valutazione (1-5 stelle) e un commento testuale sui piani nutrizionali completati, analogamente ai programmi di allenamento.' | Allinea i requisiti allo schema DB già implementato. Il DB supporta già questa funzionalità (id_piano in feedback). |
+| **M-10** | Notifiche in-app | **Media** | Aggiungere RF-08b: 'Il sistema notifica il cliente in-app quando riceve una nuova assegnazione (programma o piano) o un nuovo consiglio giornaliero. La notifica mostra il contatore dei messaggi non letti nella sidebar.' | Giustifica la colonna 'letto' in consiglio_giornaliero. Completa la user experience del cliente. |
+| **M-11** | Use Case alternativi | **Media** | Espandere tutti gli UC con: flussi alternativi completi, precondizioni esplicite, postcondizioni (stato del sistema dopo l'UC). Attualmente solo UC-05 ha flussi alternativi. | Aumenta la qualità accademica del documento. I flussi alternativi sono criteri di valutazione standard nei corsi di IS. |
+| **M-12** | RNF Misurabili | **Media** | Rendere quantitativi tutti gli RNF attualmente qualitativi. Es: RNF-03 'curva di apprendimento < 10 min' → 'un utente nuovo completa il primo allenamento entro 10 minuti senza assistenza (validato con test utente).' RNF-01 già buono (500ms). | RNF misurabili sono testabili. Aumentano la credibilità del documento in sede di valutazione. |
+| **M-13** | Tracciamento Peso | **Bassa** | Chiarire in RF-09 chi ha il permesso di inserire misurazioni in progressi: 'Il cliente inserisce autonomamente le proprie misurazioni (peso, massa grassa). Il trainer visualizza queste misurazioni ma non può modificarle.' | Definisce chiaramente la ownership del dato biometrico e previene conflitti di permesso. |
+| **M-14** | Versionamento Contenuti | **Bassa** | Valutare l'aggiunta di RF opzionale: 'Il sistema mantiene traccia delle modifiche ai programmi (data_modifica già presente). Quando un programma assegnato viene modificato dopo l'assegnazione, il cliente continua il programma nella versione al momento dell'assegnazione.' | Previene il problema 'trainer modifica programma durante esecuzione'. Già parzialmente supportato dal timestamp data_modifica. |
+
+## **2.1  Miglioramento prioritario: Matrice Ruolo-Permesso**
+
+Come indicato in M-03, la separazione autenticazione/autorizzazione richiede una matrice esplicita che documenti cosa può fare ogni ruolo. Questa tabella diventa il contratto formale tra requisiti e implementazione.
+
+| **Operazione** | **Cliente** | **Trainer** | **Nutrizione.** | **Admin** | **Sistema** | **Note** |
+| --- | --- | --- | --- | --- | --- | --- |
+| Registrazione / Login | **✓** | **✓** | **✓** | **✓** | — | Tutti i ruoli |
+| Modifica proprio profilo | **✓** | **✓** | **✓** | **✓** | — | Solo il proprio |
+| Visualizza catalogo programmi | **✓** | **✓** | **✗** | **✓** | — | Trainer vede solo i propri |
+| Crea / modifica programmi | **✗** | **✓** | **✗** | **✓** | — | Solo trainer creatore |
+| Assegna programma a cliente | **✗** | **✓** | **✗** | **✓** | — | Solo propri clienti |
+| Avvia / completa sessione | **✓** | **✗** | **✗** | **✗** | — | Solo proprie sessioni |
+| Inserisce misurazioni peso | **✓** | **✗** | **✗** | **✗** | — | Solo proprie misur. |
+| Crea / modifica piani nutriz. | **✗** | **✗** | **✓** | **✓** | — | Solo nutrizionista creatore |
+| Assegna piano a cliente | **✗** | **✗** | **✓** | **✓** | — | Solo propri clienti |
+| Invia consigli giornalieri | **✗** | **✗** | **✓** | **✓** | — |  |
+| Lascia feedback | **✓** | **✗** | **✗** | **✗** | — | Su prop. programmi/piani |
+| Monitora progressi clienti | **✗** | **✓** | **✓** | **✓** | — | Solo propri clienti |
+| Calcolo BMI automatico | — | — | — | — | **✓** | Trigger DB |
+| Calcolo calorie stimate | — | — | — | — | **✓** | Backend Service |
+| Gestione utenti / ruoli | **✗** | **✗** | **✗** | **✓** | — | OUT OF SCOPE v1.0 |
+
+# **3.  Requisiti Funzionali — Versione Corretta**
+
+La tabella seguente presenta la versione corretta e completa di tutti i requisiti funzionali. Le modifiche rispetto alla v1.0 sono: RF-01 arricchito con gestione email duplicata; RF-02 suddiviso in RF-02a e RF-02b; RF-05, RF-06, RF-13, RF-15 arricchiti con casi limite; RF-08 chiarito (manuale vs automatico); RF-11b e RF-16 aggiunti; RF-17 documentato come out-of-scope.
+
+Per ogni RF è ora presente un criterio di verifica (colonna verde) che permette di testare il requisito in modo oggettivo.
+
+| **ID** | **Nome** | **Descrizione corretta e completa** | **Prior.** | **Criteri di verifica** |
+| --- | --- | --- | --- | --- |
+| **RF-01** | **Registrazione Utente** | Il nuovo utente fornisce nome, cognome, email unica, password e ruolo. Il sistema valida l'unicità dell'email, effettua l'hashing della password e crea l'account. In caso di email già esistente restituisce errore esplicito. | **Alta** | ✓ Email unica verificata a DB · Password hashata · Messaggio errore su duplicato |
+| **RF-02a** | **Autenticazione** | Il sistema verifica email e password (confronto con hash). Se le credenziali sono corrette apre una sessione e redirige alla dashboard del ruolo. La sessione scade dopo 30 minuti di inattività. Tentativi falliti consecutivi (>5) bloccano temporaneamente l'accesso. | **Alta** | ✓ Login riuscito → sessione attiva · >5 tentativi → lock 15 min |
+| **RF-02b** | **Autorizzazione RBAC** | Ogni richiesta al sistema viene verificata rispetto al ruolo della sessione corrente. Un Cliente non può accedere a endpoint di Trainer/Nutrizionista. Un Trainer non può leggere dati di clienti non suoi. Accesso non autorizzato restituisce errore 403 loggato. | **Alta** | ✓ Cliente chiama endpoint Trainer → errore bloccato · Log accesso non autorizzato |
+| **RF-03** | **Gestione Profilo** | L'utente visualizza e modifica nome, cognome, foto. Il Cliente modifica anche obiettivo, dati biometrici iniziali, note mediche. La modifica email richiede conferma password. La password si cambia da sezione dedicata (vecchia + nuova + conferma). L'account può essere disattivato dall'utente (soft delete). | **Media** | ✓ Cambio email con conferma pwd · Cambio password verificato · Disattivazione account |
+| **RF-16** | **Recupero Account** | L'utente inserisce la propria email. Il sistema verifica che esista un account attivo con quell'email e genera una password temporanea di 8 caratteri alfanumerici visualizzata a schermo o, se disponibile in v2.0, inviata via email. La password temp scade al primo login. | **Alta** | ✓ Email presente → password temp generata · Email assente → messaggio neutro (anti-enumeration) |
+| **RF-04** | **Catalogo Allenamenti** | I clienti visualizzano i programmi pubblici del catalogo. Il catalogo è filtrabile per: obiettivo (lookup), livello (principiante/intermedio/avanzato), durata in settimane, trainer. Il catalogo mostra rating medio e numero di feedback per ciascun programma. | **Alta** | ✓ Filtro obiettivo funzionante · Rating medio visibile · Programmi privati esclusi dal catalogo |
+| **RF-05** | **Selezione Programma** | Un cliente può avere al massimo 1 programma attivo per volta. La selezione di un nuovo programma richiede la chiusura (completamento o abbandono) di quello corrente. L'iscrizione genera un record in assegnazioni_programmi con stato='attivo' e data_inizio odierna. | **Alta** | ✓ Cliente con programma attivo non può iscriversi a un secondo · Assegnazione registrata correttamente |
+| **RF-06** | **Tracciamento Sessioni** | Ogni sessione registra: data/ora inizio e fine, durata effettiva, lista esercizi eseguiti con serie, ripetizioni e peso reale, calorie stimate (MET × peso_kg × durata_ore con MET da categoria esercizio), stato (completata/interrotta). Una sessione interrotta è salvata parzialmente. | **Alta** | ✓ Durata calcolata correttamente · Calorie stimate non negative · Sessione interrotta salvata |
+| **RF-09** | **Monitoraggio Progressi** | Il cliente inserisce autonomamente le proprie misurazioni biometriche (peso_kg, massa_grassa_pct, massa_magra_kg). Il sistema calcola automaticamente il BMI (peso/altezza²) e lo salva. La dashboard mostra grafici temporali di peso e BMI. Il trainer visualizza queste misurazioni in sola lettura. | **Alta** | ✓ BMI calcolato automaticamente · Grafico peso ultimi 90 giorni · Trainer vede ma non modifica |
+| **RF-10** | **Storico Attività** | Lo storico include: sessioni completate e interrotte, programmi e piani seguiti, feedback lasciati. È ordinato per data decrescente e paginato (20 elementi per pagina). Il trainer vede lo storico dei propri clienti relativamente al periodo di assegnazione attiva. | **Alta** | ✓ Storico non cancellabile dall'utente · Trainer vede solo periodo di sua competenza |
+| **RF-11** | **Feedback Programmi** | Il cliente lascia un feedback (voto 1-5 + commento testuale opzionale) su un programma completato. Un solo feedback per programma per cliente. Il feedback può essere modificato entro 7 giorni dalla pubblicazione. Il rating medio è visibile nel catalogo. I feedback sono moderabili dall'Admin. | **Media** | ✓ Secondo feedback sullo stesso programma bloccato · Modifica entro 7gg · Rating aggiornato |
+| **RF-11b** | **Feedback Piani** | Il cliente lascia un feedback (voto 1-5 + commento testuale opzionale) su un piano nutrizionale completato. Stesso comportamento di RF-11. Il nutrizionista visualizza i feedback ricevuti sui propri piani. | **Media** | ✓ Feedback su piano salvato in tabella feedback con id_piano valorizzato |
+| **RF-12** | **Creazione Contenuti** | Trainer crea/modifica/elimina programmi propri. Nutrizionista crea/modifica/elimina piani propri. Un contenuto non può essere eliminato se ha assegnazioni attive (stato='attivo'). La modifica di un contenuto con assegnazioni attive mostra avviso all'autore. | **Alta** | ✓ Eliminazione contenuto con assegnazione attiva → errore bloccante · Avviso modifica con assegnazioni attive |
+| **RF-13** | **Assegnazione Contenuti** | Trainer assegna al cliente un proprio programma o un programma pubblico di catalogo. Nutrizionista assegna un proprio piano. Un cliente può avere max 1 programma attivo e max 1 piano nutrizionale attivo per volta. L'assegnazione include data_inizio e data_fine opzionale. | **Alta** | ✓ Secondo programma attivo bloccato · Data_inizio non nel passato |
+| **RF-14** | **Monitoraggio Clienti** | Il trainer e il nutrizionista visualizzano per ciascun cliente assegnato: sessioni completate nell'ultima settimana, aderenza settimanale (sessioni svolte / sessioni previste × 100%), ultima misurazione peso, rating medio dei feedback. I dati sono aggiornati in tempo reale. | **Alta** | ✓ Aderenza calcolata correttamente · Trainer vede solo i propri clienti |
+| **RF-15** | **Gestione Esercizi** | La libreria esercizi è globale e condivisa. Ogni trainer può creare nuovi esercizi. Un esercizio può essere modificato o eliminato solo dal suo creatore (id_creatore). Un esercizio in uso in almeno un programma attivo non può essere eliminato; il sistema mostra messaggio esplicativo. | **Media** | ✓ Modifica esercizio altrui bloccata · Eliminazione esercizio in uso bloccata con messaggio |
+| **RF-07** | **Piani Nutrizionali** | Il cliente visualizza il piano nutrizionale attivo con dettaglio pasti, alimenti, grammature e macronutrienti (kcal, proteine, carboidrati, grassi). Il totale kcal giornaliero è calcolato automaticamente dalla somma degli alimenti. Il piano è in sola lettura per il cliente. | **Alta** | ✓ Kcal totale calcolato correttamente · Piano non modificabile dal cliente |
+| **RF-08** | **Consigli Giornalieri** | Il nutrizionista invia manualmente consigli personalizzati al cliente (testo + categoria: idratazione/integrazione/timing/abitudini/altro). Il cliente visualizza i consigli nella propria dashboard con indicatore non-letto. Segnando un consiglio come letto aggiorna la colonna 'letto=1'. | **Media** | ✓ Consiglio inviato → visibile nella dashboard cliente · Lettura aggiorna stato |
+| **RF-08b** | **Notifiche in-app** | La sidebar del cliente mostra un badge con il contatore dei contenuti non letti (consigli + nuove assegnazioni). Aprendo la sezione notifiche il badge si azzera. Non sono previste notifiche push o email nella v1.0 (desktop-locale). | **Media** | ✓ Badge numerico visibile · Azzeramento al click sulla sezione |
+| **RF-17** | **Gestione Utenti (Admin)** | *L**'**Admin può visualizzare la lista completa degli utenti filtrata per ruolo. Può disabilitare/riabilitare un account (attivo=0/1). Può modificare il ruolo di un utente. Può effettuare il reset della password di qualsiasi account. [OUT OF SCOPE v1.0 → EXT-09]* | **Bassa** | FUORI SCOPE v1.0 — documentato per v2.0 |
+
+## **3.1  Requisiti Non Funzionali — Versione Corretta**
+
+I RNF sono stati resi misurabili aggiungendo criteri di verifica quantitativi. È stato aggiunto RNF-11 per la conformità GDPR (diritto all'oblio), già parzialmente supportato dal meccanismo attivo=0 nel DB.
+
+| **ID** | **Categoria** | **Descrizione corretta e misurabile** | **Criterio di verifica** |
+| --- | --- | --- | --- |
+| **RNF-01** | **Performance** | Le query principali al DB rispondono entro 500ms su hardware standard (CPU dual-core 2GHz, HDD). Le query con JOIN su 3+ tabelle sono coperte da indici. Verificabile con EXPLAIN QUERY PLAN su SQLite. | ✓ EXPLAIN QUERY PLAN non mostra SCAN completi su tabelle > 1000 righe |
+| **RNF-02** | **Sicurezza** | Le password sono hashate con SHA-256 + salt casuale (16 byte). Le sessioni scadono dopo 30 minuti di inattività. Tutte le query SQL sono parametrizzate (no string concat). Accessi non autorizzati sono loggati. | ✓ Nessuna password in chiaro nel DB · Nessuna query SQL concatenata |
+| **RNF-03** | **Usabilità** | Un utente nuovo completa il primo allenamento entro 10 minuti senza assistenza. L'interfaccia usa pattern consolidati: sidebar fissa, breadcrumb, modali per operazioni distruttive, feedback visivo su ogni azione. | ✓ Task completion test su 3 utenti non tecnici |
+| **RNF-04** | **Manutenibilità** | Il codice segue architettura MVC con separazione netta Model/View/Controller. Nessuna query SQL fuori dal layer DAO. Nessuna logica di business nella GUI. Ogni classe in file .h + .cpp separati. | ✓ Code review: nessun include sqlite3.h fuori da DatabaseManager |
+| **RNF-05** | **Scalabilità** | L'architettura DAO + Service + Controller è predisposta per sostituzione del backend SQLite con API REST senza modificare i Model. I Controller non dipendono dall'implementazione del DB. | ✓ I Model non includono sqlite3.h |
+| **RNF-06** | **Portabilità** | Il backend C++ compila senza modifiche su Windows (MSVC/MinGW), Linux (GCC) e macOS (Clang) tramite CMakeLists.txt. Nessun path assoluto hardcoded. Il file DB è relativo alla directory eseguibile. | ✓ Build pulita su almeno 2 piattaforme diverse |
+| **RNF-07** | **Affidabilità** | Ogni operazione DB è wrappata in try/catch con eccezione DatabaseException : std::runtime_error. Gli errori sono loggati su file logs/pforce.log con timestamp ISO 8601. L'app non crasha su errore DB recuperabile. | ✓ Simulazione errore DB → messaggio all'utente, nessun crash |
+| **RNF-08** | **Disponibilità** | L'applicazione funziona completamente offline. Non effettua chiamate di rete in v1.0. Il file SQLite è l'unica dipendenza esterna all'eseguibile (oltre alle librerie di sistema). | ✓ Esecuzione con rete disabilitata → funzionamento completo |
+| **RNF-09** | **Accessibilità** | La GUI HTML rispetta contrasti WCAG AA (rapporto ≥ 4.5:1) in dark mode con accenti rosso #C0392B. Le dimensioni del font minimo sono 14px. I form hanno label esplicite associate agli input. | ✓ Contrast ratio checker WCAG su colori principali |
+| **RNF-10** | **Testabilità** | Ogni classe C++ espone metodi pubblici testabili in isolamento tramite mock del DAO. Le query SQL sono centralizzate in DatabaseManager. Le classi di dominio non dipendono da sqlite3.h. | ✓ Test unitari compilabili senza DB reale (con mock DAO) |
+| **RNF-11** | **Privacy (GDPR)** | Il sistema permette la disattivazione dell'account (soft delete: attivo=0) che nasconde i dati dalla UI. I dati biometrici (profili_cliente) possono essere eliminati separatamente dall'account (CASCADE già implementato). | ✓ Account disattivato non accessibile in login · Profilo eliminabile separatamente |
+
+# **4.  Matrice di Tracciabilità Traccia → Requisiti**
+
+La matrice seguente verifica che ogni affermazione della traccia originale sia coperta da almeno un RF, da almeno un UC e da almeno una tabella del DB. Le righe rosse indicano gap di copertura che devono essere risolti con i nuovi requisiti proposti.
+
+| **Requisito della traccia** | **RF copertura** | **UC copertura** | **Tabelle DB** | **Status** |
+| --- | --- | --- | --- | --- |
+| Registrazione e accesso tramite credenziali personali | RF-01, RF-02a | UC-01, UC-02 | utenti | **✓** |
+| Consultare programmi per obiettivo, difficoltà, durata | RF-04 | UC-03 | programmi_allenamento, obiettivi | **✓** |
+| Selezionare programmi adatti | RF-05 | UC-04, UC-05 | assegnazioni_programmi | **✓** |
+| Tracciare sessioni svolte (allenamenti completati, tempo) | RF-06 | UC-04, UC-05 | sessioni, sessione_esercizi | **✓** |
+| Suggerimenti nutrizionali / piani alimentari | RF-07, RF-08 | UC-06 | piani_nutrizionali, consiglio_giornaliero | **✓** |
+| Monitorare adesione ai programmi | RF-09, RF-10 | UC-07 | progressi, v_aderenza_settimanale | **✓** |
+| Creazione e modifica programmi e piani | RF-12 | UC-09, UC-10, UC-14 | programmi_allenamento, piani_nutrizionali | **✓** |
+| Gestione degli utenti associati | RF-13 | UC-12, UC-16 | assegnazioni_programmi, assegnazioni_piani | **✓** |
+| Monitoraggio progressi utenti (frequenza, partecipazione) | RF-14 | UC-13, UC-17 | v_aderenza_settimanale, v_sessioni_riepilogo | **✓** |
+| Storico attività nel tempo | RF-10 | UC-07 | sessioni, v_sessioni_riepilogo | **✓** |
+| Raccolta feedback sui programmi | RF-11 | UC-08 | feedback | **✓** |
+| *[NON COPERTO] Recovery account password dimenticata* | RF-16 (nuovo) | — | utenti | **✗ aggiungere** |
+| *[NON COPERTO] Controllo autorizzazione per ruolo* | RF-02b (nuovo) | — | utenti.ruolo | **✗ aggiungere** |
+| *[NON COPERTO] Feedback su piani nutrizionali* | RF-11b (nuovo) | — | feedback.id_piano | **✗ aggiungere** |
+
+**Copertura traccia:  **11 requisiti della traccia su 11 sono ora coperti dalla versione corretta dei RF. I 3 elementi aggiuntivi (recovery password, autorizzazione RBAC, feedback piani) emersi dall'analisi sono documentati e giustificati.
+
+# **5.  Checklist per la Consegna**
+
+Prima di consegnare il documento di analisi dei requisiti, verificare che tutti i seguenti punti siano stati risolti:
+
+### **Problemi critici — obbligatori**
+
+- [ ] RF-16 (Recupero Account) aggiunto con meccanismo di reset password
+
+- [ ] RF-02 suddiviso in RF-02a (Autenticazione) e RF-02b (Autorizzazione RBAC)
+
+- [ ] Ruolo Admin dichiarato esplicitamente come OUT OF SCOPE v1.0 con rimando a EXT-09
+
+- [ ] Matrice ruolo-permesso aggiunta come sezione 3.x dell'analisi
+
+### **Problemi alti — fortemente consigliati**
+
+- [ ] RF-06 aggiornato con formula calcolo calorie (MET × peso × durata)
+
+- [ ] RF-05 aggiornato con vincolo 'max 1 programma attivo per volta'
+
+- [ ] RF-13 aggiornato con vincolo 'max 1 piano attivo per volta' e comportamento su eliminazione
+
+- [ ] Diagrammi di stato per Sessione e AssegnazioneProgramma aggiunti
+
+### **Problemi medi — consigliati per voto alto**
+
+- [ ] RF-11b (Feedback Piani) aggiunto per allineare DB e requisiti
+
+- [ ] RF-08 chiarito come 'consigli manuali del nutrizionista' (non automazione)
+
+- [ ] RF-08b (Notifiche in-app) aggiunto per giustificare colonna 'letto'
+
+- [ ] RF-15 chiarito con policy ownership esercizi e comportamento ON DELETE RESTRICT
+
+- [ ] RNF-11 (GDPR soft delete) aggiunto
+
+- [ ] Tutti gli UC completati con flussi alternativi (non solo UC-05)
+
+### **Qualità documentale — opzionali ma apprezzati**
+
+- [ ] Registro revisioni aggiornato a v1.1 con questa revisione critica
+
+- [ ] Appendice: Glossario dei termini (sessione, assegnazione, aderenza, feedback)
+
+- [ ] Appendice: Scenari di test per i 5 RF più critici
+
+# **Appendice — Registro delle Revisioni**
+
+| **Versione** | **Data** | **Descrizione** | **Autore** |
+| --- | --- | --- | --- |
+| **v1.0** | 2024/2025 | Prima emissione del documento di Analisi dei Requisiti. | Team P-Force |
+| **v1.1** | 2024/2025 | Revisione critica docente: 16 problemi individuati, 14 miglioramenti proposti, RF corretti e aggiunti (RF-02b, RF-11b, RF-16, RF-17 OOS), RNF-11 aggiunto, matrice ruolo-permesso aggiunta. | Rev. Docente |
+
+	Revisione Docente  —  Ingegneria del Software  2024/2025	Analisi Requisiti

@@ -1,0 +1,100 @@
+**P-FORCE — Piano di Test**	v1.0
+
+**P-FORCE**
+
+**Piano di Test**
+
+Documento di QA — Versione 1.0
+
+*Piattaforma digitale per palestra e nutrizione*
+
+Architettura MVC — C++17 / SQLite / HTML-CSS-JS
+
+**Ambito del documento**
+
+Il presente piano di test definisce i casi di verifica per i cinque livelli del sistema P-Force: database (SQLite, vincoli e trigger), backend (C++17, Model/Service/Controller), frontend (HTML/CSS/JS), autenticazione e workflow end-to-end. Ogni caso riporta obiettivo, input e output atteso, in coerenza con l'architettura a difesa multilivello (JS UX -> Service C++ -> vincoli SQLite) documentata nell'Analisi dei Requisiti.
+
+# Indice
+
+# 1. Test Database
+
+*Verifica dei vincoli di integrità, delle regole di business e delle macchine a stati implementate tramite i trigger SQLite (pforce_triggers.sql) come seconda linea di difesa rispetto al livello Service.*
+
+| **ID** | **Obiettivo** | **Input** | **Output atteso** |
+| --- | --- | --- | --- |
+| **DB-01** | Verificare che il trigger trg_utenti_before_insert_email blocchi email duplicate ignorando maiuscole/minuscole. | INSERT utente con mario@test.com, poi INSERT con Mario@Test.com. | Il secondo INSERT fallisce con RAISE(ABORT, 'EMAIL_GIA_REGISTRATA'). |
+| **DB-02** | Verificare la validazione del formato email a livello trigger. | INSERT con email "utente_senza_chiocciola". | ABORT con codice EMAIL_FORMATO_NON_VALIDO. |
+| **DB-03** | Verificare che un cliente non possa avere due programmi attivi contemporaneamente (trg_assegn_prog_before_insert_unicita). | Assegnazione programma attivo al cliente X, poi seconda assegnazione attiva allo stesso cliente. | Secondo INSERT fallisce con ASSEGNAZIONE_PROGRAMMA_CLIENTE_GIA_ATTIVO. |
+| **DB-04** | Verificare che le transizioni di stato non valide siano bloccate (trg_assegn_prog_before_update_stato). | UPDATE di un'assegnazione da 'completato' a 'attivo'. | ABORT, poiché 'completato' è uno stato finale. |
+| **DB-05** | Verificare il vincolo massa magra <= peso totale (trg_progressi_before_insert_valori). | INSERT in progressi con massa_magra = 90 e peso = 80. | ABORT: la massa magra non può superare il peso totale. |
+| **DB-06** | Verificare il controllo su date future o troppo vecchie (trg_progressi_before_insert_data). | INSERT con data = 2030-01-01 (futura). | ABORT per data non valida. |
+| **DB-07** | Verificare che il feedback sia ammesso solo su oggetti completati (trg_feedback_before_insert_completato). | Cliente con assegnazione programma in stato 'attivo' tenta INSERT di feedback su quel programma. | ABORT con FEEDBACK_PROGRAMMA_NON_COMPLETATO. |
+| **DB-08** | Verificare la finestra di modifica del feedback di 7 giorni (trg_feedback_before_update_finestra). | UPDATE di un feedback con data_feedback risalente a 10 giorni fa. | ABORT con FEEDBACK_FINESTRA_MODIFICA_SCADUTA. |
+| **DB-09** | Verificare l'irreversibilità della lettura di un consiglio giornaliero (trg_consigli_after_update_letto). | UPDATE di un consiglio già letto=1 impostando letto=0. | ABORT con CONSIGLIO_LETTURA_IRREVERSIBILE. |
+| **DB-10** | Verificare che il BMI sia calcolato automaticamente dal trigger AFTER e non dal livello C++. | INSERT progresso con peso e altezza validi. | Campo bmi popolato automaticamente con valore corretto dopo il refetch. |
+| **DB-11** | Verificare la cascata di soft-delete sulle entità collegate a un utente disattivato. | UPDATE utenti SET attivo=0 su un trainer con programmi attivi. | I programmi collegati restano coerenti con le regole di cascata documentate, senza violazioni di integrità referenziale. |
+| **DB-12** | Verificare il vincolo di ruolo a livello DB come seconda linea di difesa (trg_programmi_before_insert_trainer). | INSERT diretto in programmi con id_trainer riferito a un utente con ruolo='cliente'. | ABORT con codice di validazione ruolo. |
+
+# 2. Test Backend
+
+*Verifica dei componenti C++17 dei livelli Model, Service e Controller: gestione connessione DB, validazione, sicurezza, gerarchia delle eccezioni e pattern architetturali (PATCH con std::optional, refetch post-trigger).*
+
+| **ID** | **Obiettivo** | **Input** | **Output atteso** |
+| --- | --- | --- | --- |
+| **BE-01** | Verificare che DatabaseManager apra correttamente il file SQLite e attivi PRAGMA foreign_keys=ON. | Percorso DB valido. | Connessione aperta senza eccezioni; foreign keys attive verificabili via PRAGMA foreign_keys. |
+| **BE-02** | Verificare la gestione robusta di un path DB non valido o non scrivibile. | Path "/percorso/inesistente/db.sqlite". | Eccezione AppException (o derivata) con messaggio chiaro; nessun crash dell'applicazione. |
+| **BE-03** | Verificare che DatabaseConstraintException::triggerCode() mappi correttamente i codici SQLite RAISE in messaggi utente leggibili. | INSERT che genera EMAIL_GIA_REGISTRATA a livello DB. | Eccezione C++ con triggerCode() == "EMAIL_GIA_REGISTRATA" e messaggio tradotto da AppException.cpp. |
+| **BE-04** | Verificare che Validator rifiuti input vuoti o malformati prima di interrogare il DB. | Registrazione con campo email vuoto. | FieldValidationException lanciata dal livello Service; query DB mai eseguita. |
+| **BE-05** | Verificare il round-trip di hashing PBKDF2-HMAC-SHA256 in PasswordHasher. | Password in chiaro "Test1234!". | Hash diverso ad ogni chiamata (salt randomico); verify(password, hash) == true; verify("wrong", hash) == false. |
+| **BE-06** | Verificare che il controllo amministrativo sia centralizzato e non basato su inferenza negativa. | Sessione attiva con ruolo 'trainer'. | SessionManager::isAdmin() == false; nessun accesso a metodi riservati ad Admin. |
+| **BE-07** | Verificare il pattern PATCH con std::optional in UserController::updateUser. | Richiesta PATCH con solo il campo telefono valorizzato, altri campi nullopt. | Query SQL generata aggiorna esclusivamente telefono; gli altri campi restano invariati nel DB. |
+| **BE-08** | Verificare che i filtri dinamici (es. ricerca esercizi) usino binding parametrizzato e non concatenazione di stringhe. | Filtro con valore malevolo "'; DROP TABLE utenti; --". | Nessuna SQL injection; query eseguita come stringa letterale; tabella utenti intatta. |
+| **BE-09** | Verificare che Logger registri correttamente gli eventi di errore e di business. | Lancio di una BusinessRuleException. | Riga di log scritta con timestamp, livello ERROR e messaggio coerente. |
+| **BE-10** | Verificare che gli errori di business usino eccezioni derivate da AppException e non std::logic_error. | Chiamata a WorkoutController::create con cliente inesistente. | Eccezione BusinessRuleException (non std::invalid_argument), gestibile in modo uniforme dal Controller. |
+| **BE-11** | Verificare il pattern di refetch post-INSERT per i campi calcolati da trigger (es. BMI). | Creazione di un nuovo ProgressRecord tramite ProgressController. | L'oggetto C++ restituito contiene bmi valorizzato correttamente, non ricalcolato lato C++. |
+
+# 3. Test Frontend
+
+*Verifica dei moduli HTML/CSS/JS vanilla: validazione lato client, moduli funzionali (timer, ricerca, export PDF, grafici), gestione del tema e comunicazione inter-modulo tramite eventi pforce:*.*
+
+| **ID** | **Obiettivo** | **Input** | **Output atteso** |
+| --- | --- | --- | --- |
+| **FE-01** | Verificare che la validazione lato client blocchi il submit con campi mancanti (prima linea di difesa). | Form di registrazione con campo password vuoto, submit cliccato. | Messaggio di errore inline mostrato; nessuna richiesta inviata al backend. |
+| **FE-02** | Verificare il fallback a dati demo/statici quando il backend non è disponibile. | Backend non raggiungibile, dashboard cliente caricata. | Grafico Chart.js renderizzato con dataset di fallback; nessun errore bloccante in console. |
+| **FE-03** | Verificare la persistenza del tema dark/light tra ricariche di pagina. | Click sul toggle tema, poi reload della pagina. | Tema selezionato persiste dopo il reload; colori #0d0d0f / #e5162a applicati correttamente in dark mode. |
+| **FE-04** | Verificare il countdown e la notifica di fine del Workout Timer. | Avvio timer impostato a 5 secondi. | Countdown aggiornato ogni secondo; evento/notifica scatenato a 0; nessun valore negativo mostrato. |
+| **FE-05** | Verificare il filtro in tempo reale della Exercise Search. | Digitazione progressiva "squ" nel campo ricerca. | Lista esercizi filtrata in tempo reale (debounce rispettato); solo voci contenenti "squ" visibili. |
+| **FE-06** | Verificare la generazione del report PDF dei progressi (jsPDF + AutoTable). | Click su "Esporta PDF" con dati progressi caricati. | File PDF scaricato con tabella corretta (data, peso, BMI, ecc.); nessun dato troncato. |
+| **FE-07** | Verificare la comunicazione cross-module tramite eventi pforce:*. | Salvataggio di un nuovo progresso dal form dashboard. | progress-charts.js aggiorna il grafico senza reload pagina, ricevendo l'evento pforce:progressUpdated. |
+| **FE-08** | Verificare la presenza permanente del banner di scope limitato nella dashboard Admin (EXT-09). | Accesso alla dashboard admin (scaffold v2.0). | Banner "funzionalità non incluse in v1.0" visibile e non rimovibile dall'utente. |
+
+# 4. Test Autenticazione
+
+*Verifica del flusso di login/registrazione, della gestione delle sessioni, del meccanismo di lock-out e del controllo degli accessi basato sui ruoli (RBAC).*
+
+| **ID** | **Obiettivo** | **Input** | **Output atteso** |
+| --- | --- | --- | --- |
+| **AUTH-01** | Verificare il flusso completo di login con credenziali valide. | Email e password corrette di un cliente esistente e attivo. | Sessione creata via SessionManager; redirect a dashboard-cliente; tentativi_login resettato a 0. |
+| **AUTH-02** | Verificare l'incremento dei tentativi falliti su login con password errata. | Email valida, password errata. | Login rifiutato; tentativi_login incrementato di 1 nel DB; nessuna sessione creata. |
+| **AUTH-03** | Verificare il meccanismo di lock-out dopo tentativi falliti consecutivi. | 5 tentativi di login falliti consecutivi sullo stesso account. | Account bloccato (bloccato_fino valorizzato); ulteriori tentativi rifiutati anche con password corretta. |
+| **AUTH-04** | Verificare che utenti con attivo=0 non possano autenticarsi. | Credenziali corrette di un utente soft-eliminato. | Login rifiutato con messaggio "account non attivo"; nessuna sessione creata. |
+| **AUTH-05** | Verificare la propagazione dell'errore di email duplicata dal trigger DB fino alla UI. | Registrazione con email già presente nel DB. | register.js mostra "email già registrata", mappato da EMAIL_GIA_REGISTRATA in AppException.cpp. |
+| **AUTH-06** | Verificare il controllo RBAC su risorse fuori ruolo. | Sessione cliente attiva, chiamata diretta a WorkoutController::createProgramma. | Eccezione di autorizzazione a livello Controller; nessuna riga inserita nel DB. |
+| **AUTH-07** | Verificare l'invalidazione delle sessioni scadute. | Sessione con timestamp oltre il timeout configurato; richiesta di un'azione protetta. | Richiesta rifiutata; utente reindirizzato al login. |
+| **AUTH-08** | Verificare il blocco del cambio ruolo in presenza di assegnazioni attive (trg_utenti_before_update_ruolo). | Cambio ruolo di un Trainer con programmi attivi assegnati a clienti. | ABORT a livello DB; operazione bloccata finché le assegnazioni non vengono gestite. |
+
+# 5. Test di Workflow
+
+*Verifica end-to-end dei flussi applicativi completi, attraverso più ruoli e più livelli architetturali, a conferma della coerenza del sistema nel suo complesso.*
+
+| **ID** | **Obiettivo** | **Input** | **Output atteso** |
+| --- | --- | --- | --- |
+| **WF-01** | Verificare il ciclo completo di assegnazione e completamento di un programma di allenamento. | Trainer crea programma, lo assegna a Cliente; Cliente avvia e completa la sessione; Trainer marca l'assegnazione come completato. | Stati coerenti ad ogni passaggio (attivo -> completato); un solo programma attivo per cliente in ogni momento. |
+| **WF-02** | Verificare il ciclo completo di un piano nutrizionale seguito da feedback del cliente. | Nutrizionista crea e assegna il piano; il piano viene completato; Cliente lascia feedback (voto 1-5 + commento). | Feedback accettato solo dopo stato='completato'; tentativo di feedback su piano attivo rifiutato. |
+| **WF-03** | Verificare il flusso end-to-end di monitoraggio progressi, dal salvataggio all'export PDF. | Cliente inserisce peso/altezza/massa magra in dashboard-cliente e salva. | BMI calcolato dal trigger DB; grafico aggiornato senza reload; export PDF con valori corretti. |
+| **WF-04** | Verificare l'integrazione tra Workout Timer e gestione della sessione di allenamento. | Cliente avvia una sessione collegata a un programma attivo, usa il timer per ogni esercizio, completa la sessione. | Una sola sessione 'in corso' per cliente alla volta; stato sessione transita correttamente fino a 'completata'. |
+| **WF-05** | Verificare il ciclo completo di invio e lettura di un consiglio giornaliero. | Nutrizionista invia consiglio a un cliente attivo; il Cliente lo visualizza e lo marca come letto. | Consiglio salvato con timestamp di lettura automatico; tentativo successivo di demarcarlo come non letto bloccato. |
+| **WF-06** | Verificare l'onboarding multi-ruolo e il corretto instradamento alla dashboard. | Tre registrazioni distinte con ruolo diverso selezionato in register.html. | Ogni utente reindirizzato alla dashboard del proprio ruolo, con sidebar e funzionalità coerenti (RBAC rispettato dal primo login). |
+| **WF-07** | Verificare il comportamento difensivo a cascata quando i livelli superiori vengono bypassati. | Chiamata diretta a un endpoint Controller con ruolo non autorizzato e dati che violerebbero anche un vincolo DB. | Il Controller blocca al livello RBAC; se forzato a livello DAO, il trigger SQLite blocca comunque l'operazione. |
+
+Pagina  di

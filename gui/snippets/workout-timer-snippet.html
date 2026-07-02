@@ -1,0 +1,121 @@
+<!--
+  =============================================================================
+  P-FORCE | Snippet di integrazione — Workout Timer
+  =============================================================================
+
+  ISTRUZIONI DI INSTALLAZIONE
+  ----------------------------------------------------------------------------
+  1) In dashboard-cliente.html, dentro <head>, aggiungere (dopo l'eventuale
+     progress-charts.css, se già installato, altrimenti subito prima di
+     dashboard-cliente.css):
+
+       <link rel="stylesheet" href="workout-timer.css" />
+
+  2) In dashboard-cliente.html, dentro il pannello
+     <div class="tab-panel tab-panel--active" id="tab-sessione-oggi" ...>,
+     INSERIRE il blocco "MARKUP DA INSERIRE" qui sotto SUBITO DOPO il tag
+     di apertura dell'<article class="card"> che contiene <h2 class="card__title">
+     Giorno A — Gambe</h2> e PRIMA di <ul class="exercise-list" ...>.
+
+     In pratica: timer in cima alla card della sessione di oggi, esercizi
+     sotto — l'atleta vede il cronometro/recupero appena apre la tab.
+
+  3) Prima della chiusura di </body>, aggiungere lo script (l'ordine rispetto
+     a dashboard-cliente.js non è vincolante: i due moduli sono indipendenti,
+     comunicano solo tramite l'evento opzionale descritto al punto 4):
+
+       <script src="workout-timer.js" defer></script>
+       <script src="dashboard-cliente.js" defer></script>
+
+  4) (Opzionale) Se si desidera che il pulsante "Salva sessione" già
+     presente (#saveSessionBtn, gestito in dashboard-cliente.js) includa
+     anche il tempo trascorso registrato dal timer, leggere il valore con:
+
+       const elapsedMs = window.PForceWorkoutTimer?.getElapsedMs() ?? 0;
+
+     all'interno del relativo event handler in dashboard-cliente.js, prima
+     della chiamata POST /api/workout/sessione/salva.
+
+  ============================================================================= -->
+
+
+<!-- ===========================================================================
+     MARKUP DA INSERIRE — widget cronometro sessione + countdown recupero
+=========================================================================== -->
+
+<div class="timer-widget" id="workoutTimerWidget" style="margin-bottom: var(--space-lg)">
+
+  <!-- ── PANNELLO 1: CRONOMETRO DI SESSIONE (start / pausa / reset) ─────────── -->
+  <div class="timer-panel">
+    <span class="timer-panel__title">Durata sessione</span>
+
+    <div class="session-time-display" id="sessionTimeDisplay" aria-live="off">00:00</div>
+
+    <span class="timer-badge" id="sessionTimerStatusBadge">Non avviata</span>
+
+    <div class="timer-controls">
+      <button class="timer-btn timer-btn--primary" id="timerStartBtn" type="button">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Avvia
+      </button>
+      <button class="timer-btn" id="timerPauseBtn" type="button" disabled>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+        Pausa
+      </button>
+      <button class="timer-btn timer-btn--ghost" id="timerResetBtn" type="button" disabled>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+        Reset
+      </button>
+    </div>
+  </div>
+
+  <!-- ── PANNELLO 2: COUNTDOWN DI RECUPERO TRA LE SERIE ──────────────────────── -->
+  <div class="timer-panel">
+    <span class="timer-panel__title">Recupero tra le serie</span>
+
+    <div class="rest-ring-wrap" id="restRingWrap">
+      <svg class="rest-ring" viewBox="0 0 160 160" role="img" aria-label="Countdown di recupero">
+        <circle class="rest-ring__track" cx="80" cy="80" r="70"></circle>
+        <circle class="rest-ring__progress" id="restRingProgress" cx="80" cy="80" r="70"></circle>
+      </svg>
+      <div class="rest-time-display" id="restTimeDisplay" aria-live="polite">1:30</div>
+    </div>
+
+    <div class="timer-presets">
+      <button class="timer-preset" type="button" data-rest-seconds="30">30s</button>
+      <button class="timer-preset" type="button" data-rest-seconds="60">60s</button>
+      <button class="timer-preset timer-preset--active" type="button" data-rest-seconds="90">90s</button>
+      <button class="timer-preset" type="button" data-rest-seconds="120">120s</button>
+    </div>
+
+    <div class="timer-custom-input-wrap">
+      <label for="restCustomInput">Personalizza (s)</label>
+      <input
+        class="timer-custom-input"
+        id="restCustomInput"
+        type="number"
+        min="5"
+        max="900"
+        step="5"
+        value="90"
+        inputmode="numeric"
+      />
+    </div>
+
+    <div class="timer-controls">
+      <button class="timer-btn timer-btn--primary" id="restStartBtn" type="button">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Avvia recupero
+      </button>
+      <button class="timer-btn" id="restPauseBtn" type="button" disabled>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+        Pausa
+      </button>
+      <button class="timer-btn timer-btn--ghost" id="restResetBtn" type="button" disabled>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+        Reset
+      </button>
+    </div>
+  </div>
+
+</div>

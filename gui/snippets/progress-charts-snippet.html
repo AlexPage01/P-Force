@@ -1,0 +1,133 @@
+<!--
+  =============================================================================
+  P-FORCE | Snippet di integrazione — Progress Charts (Chart.js)
+  =============================================================================
+
+  ISTRUZIONI DI INSTALLAZIONE
+  ----------------------------------------------------------------------------
+  1) Salvare questo contenuto NON come file a sé stante da includere via
+     <iframe>, ma copiarne le parti come indicato sotto. È fornito come
+     file separato solo per leggibilità: il markup va incollato dentro
+     dashboard-cliente.html.
+
+  2) In dashboard-cliente.html, dentro <head>, aggiungere PRIMA del link
+     a dashboard-cliente.css:
+
+       <link rel="stylesheet" href="progress-charts.css" />
+
+  3) In dashboard-cliente.html, sostituire l'INTERO blocco:
+
+       <article class="card" style="margin-bottom: var(--space-lg)">
+         <div class="card__header card__header--simple">
+           <h2 class="card__title">Andamento peso — ultimi 3 mesi</h2>
+         </div>
+         <!-- Line chart semplice via SVG inline -->
+         <div class="line-chart-wrap"> ... </div>
+       </article>
+
+     (righe 502–527 del file originale, sezione #section-progressi)
+     con il blocco "MARKUP DA INSERIRE" qui sotto.
+
+  4) Prima della chiusura di </body>, aggiungere il CDN di Chart.js e il
+     nuovo script, IN QUESTO ORDINE, PRIMA di dashboard-cliente.js (Chart.js
+     deve esistere già quando progress-charts.js viene eseguito):
+
+       <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+       <script src="progress-charts.js" defer></script>
+       <script src="dashboard-cliente.js" defer></script>
+
+  5) (Opzionale ma raccomandato) In dashboard-cliente.js, dentro la
+     funzione showSection(sectionId) — quella che toggla la classe
+     "page-section--active" e l'attributo hidden — aggiungere in coda:
+
+       document.dispatchEvent(
+         new CustomEvent('pforce:section-shown', { detail: { sectionId } })
+       );
+
+     Questo permette a progress-charts.js di disegnare i grafici solo
+     quando l'utente apre realmente la sezione "Progressi" (lazy init,
+     coerente con il pattern loadSectionData() già presente nel progetto).
+     Se questo passo viene omesso, progress-charts.js si auto-inizializza
+     comunque al DOMContentLoaded se la sezione risulta già visibile
+     (fallback già incluso nel modulo).
+
+  ============================================================================= -->
+
+
+<!-- ===========================================================================
+     MARKUP DA INSERIRE — sostituisce il vecchio <article> con l'SVG statico
+=========================================================================== -->
+
+<div class="charts-grid">
+
+  <!-- ── GRAFICO 1: ANDAMENTO PESO ──────────────────────────────────────── -->
+  <article class="card">
+    <div class="chart-card__header">
+      <div class="chart-card__title-group">
+        <h2 class="chart-card__title">Andamento peso</h2>
+        <span class="chart-card__subtitle">Misurazioni nel periodo selezionato</span>
+      </div>
+      <span class="trend-badge" id="chartTrendPeso" aria-label="Variazione peso rispetto alla misurazione precedente">—</span>
+    </div>
+    <div class="chart-canvas-wrap">
+      <canvas
+        id="pesoChartCanvas"
+        role="img"
+        aria-label="Grafico a linea dell'andamento del peso corporeo nel tempo"
+      ></canvas>
+    </div>
+  </article>
+
+  <!-- ── GRAFICO 2: ANDAMENTO BMI ───────────────────────────────────────── -->
+  <article class="card">
+    <div class="chart-card__header">
+      <div class="chart-card__title-group">
+        <h2 class="chart-card__title">Andamento BMI</h2>
+        <span class="chart-card__subtitle">Classificazione OMS</span>
+      </div>
+      <span class="trend-badge" id="chartTrendBmi" aria-label="Variazione BMI rispetto alla misurazione precedente">—</span>
+    </div>
+    <div class="chart-canvas-wrap">
+      <canvas
+        id="bmiChartCanvas"
+        role="img"
+        aria-label="Grafico a linea dell'indice di massa corporea nel tempo, colorato per fascia OMS"
+      ></canvas>
+    </div>
+    <div class="bmi-legend">
+      <span class="bmi-legend__item"><span class="bmi-legend__dot bmi-legend__dot--sottopeso"></span>Sottopeso</span>
+      <span class="bmi-legend__item"><span class="bmi-legend__dot bmi-legend__dot--normopeso"></span>Normopeso</span>
+      <span class="bmi-legend__item"><span class="bmi-legend__dot bmi-legend__dot--sovrappeso"></span>Sovrappeso</span>
+      <span class="bmi-legend__item"><span class="bmi-legend__dot bmi-legend__dot--obeso"></span>Obeso</span>
+    </div>
+  </article>
+
+  <!-- ── GRAFICO 3: ALLENAMENTI COMPLETATI (full width) ─────────────────── -->
+  <article class="card charts-grid__full">
+    <div class="chart-card__header">
+      <div class="chart-card__title-group">
+        <h2 class="chart-card__title">Allenamenti completati</h2>
+        <span class="chart-card__subtitle">Conteggio fra una misurazione e la successiva</span>
+      </div>
+      <span class="trend-badge" id="chartTrendWorkout" aria-label="Variazione allenamenti completati rispetto al periodo precedente">—</span>
+    </div>
+
+    <!-- Selettore range temporale: condiviso visivamente per tutta la card,
+         ma il filtro si applica a tutti e tre i grafici della sezione. -->
+    <div class="chart-range-selector" role="group" aria-label="Seleziona periodo di osservazione">
+      <button class="chart-range-btn" type="button" data-range-days="30">30gg</button>
+      <button class="chart-range-btn chart-range-btn--active" type="button" data-range-days="90">90gg</button>
+      <button class="chart-range-btn" type="button" data-range-days="365">1 anno</button>
+      <button class="chart-range-btn" type="button" data-range-days="all">Tutto</button>
+    </div>
+
+    <div class="chart-canvas-wrap">
+      <canvas
+        id="workoutChartCanvas"
+        role="img"
+        aria-label="Grafico a barre del numero di allenamenti completati per periodo"
+      ></canvas>
+    </div>
+  </article>
+
+</div>

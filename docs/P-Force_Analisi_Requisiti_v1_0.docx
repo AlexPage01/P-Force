@@ -1,0 +1,216 @@
+**P-FORCE  **— Analisi dei Requisiti  v1.0
+
+**P-FORCE**
+
+Digital Gym Platform
+
+**ANALISI DEI REQUISITI**
+
+Software Requirements Specification — v1.0
+
+Progetto Universitario  •  Anno Accademico 2024/2025
+
+Tecnologie: C++ · SQLite · HTML/CSS/JS · Architettura MVC
+
+# **1.  Requisiti Funzionali**
+
+I requisiti funzionali descrivono le funzionalità che il sistema deve implementare. Sono classificati per priorità: Alta, Media, Bassa.
+
+| **ID** | **Nome Requisito** | **Descrizione** | **Priorità** |
+| --- | --- | --- | --- |
+| **RF-01** | **Registrazione Utente** | Un nuovo utente può creare un account fornendo nome, email, password e ruolo (Cliente / Trainer / Nutrizionista). | **Alta** |
+| **RF-02** | **Autenticazione** | Il sistema verifica le credenziali e consente l'accesso alla dashboard in base al ruolo. | **Alta** |
+| **RF-03** | **Gestione Profilo** | Ogni utente può visualizzare e modificare i propri dati personali (nome, foto, obiettivi). | Media |
+| **RF-04** | **Catalogo Allenamenti** | I clienti possono consultare programmi filtrati per obiettivo, livello di difficoltà e durata. | **Alta** |
+| **RF-05** | **Selezione Programma** | Un cliente può iscriversi a un programma di allenamento e avviare sessioni. | **Alta** |
+| **RF-06** | **Tracciamento Sessioni** | Il sistema registra ogni sessione completata: data, durata, esercizi svolti e calorie stimate. | **Alta** |
+| **RF-07** | **Piani Nutrizionali** | I clienti accedono a piani alimentari personalizzati creati dai nutrizionisti. | **Alta** |
+| **RF-08** | **Consigli Giornalieri** | Il sistema eroga suggerimenti nutrizionali giornalieri associati al profilo del cliente. | Media |
+| **RF-09** | **Monitoraggio Progressi** | Dashboard con grafici e statistiche: peso, frequenza, performance nel tempo. | **Alta** |
+| **RF-10** | **Storico Attività** | Elenco cronologico di allenamenti e piani seguiti, consultabile dall'utente e dal professionista. | **Alta** |
+| **RF-11** | **Feedback Programmi** | I clienti possono lasciare valutazioni e commenti sui programmi completati. | Media |
+| **RF-12** | **Creazione Contenuti** | Trainer e Nutrizionisti possono creare, modificare ed eliminare programmi e piani alimentari. | **Alta** |
+| **RF-13** | **Assegnazione Programmi** | Trainer e Nutrizionisti possono assegnare programmi specifici a singoli clienti. | **Alta** |
+| **RF-14** | **Monitoraggio Utenti** | I professionisti accedono alle statistiche dei propri clienti: frequenza, aderenza, progressi. | **Alta** |
+| **RF-15** | **Gestione Esercizi** | Il Trainer può creare e gestire una libreria di esercizi con descrizione, video-link e muscoli coinvolti. | Media |
+
+# **2.  Requisiti Non Funzionali**
+
+I requisiti non funzionali definiscono i vincoli di qualità trasversali che il sistema deve soddisfare indipendentemente dalle singole funzionalità.
+
+| **ID** | **Categoria** | **Descrizione** |
+| --- | --- | --- |
+| **RNF-01** | **Performance** | Le query principali al DB devono rispondere entro 500 ms su hardware standard. |
+| **RNF-02** | **Sicurezza** | Le password sono memorizzate con hashing bcrypt. Le sessioni scadono dopo inattività di 30 min. |
+| **RNF-03** | **Usabilità** | L'interfaccia segue pattern consolidati (sidebar, cards, modali). Curva di apprendimento < 10 min. |
+| **RNF-04** | **Manutenibilità** | Il codice segue l'architettura MVC con separazione netta tra Model, View e Controller. |
+| **RNF-05** | **Scalabilità** | La struttura è predisposta per una futura migrazione a un'architettura client-server REST. |
+| **RNF-06** | **Portabilità** | Il backend C++ deve compilare su Windows, Linux e macOS tramite CMake o VS Code tasks. |
+| **RNF-07** | **Affidabilità** | Il sistema gestisce errori DB con eccezioni C++ strutturate e log su file di sistema. |
+| **RNF-08** | **Disponibilità** | Nella versione desktop-locale, il sistema deve essere operativo al 100% senza connessione internet. |
+| **RNF-09** | **Accessibilità** | La GUI HTML rispetta contrasti WCAG AA per la modalità dark con accenti in rosso. |
+| **RNF-10** | **Testabilità** | Ogni classe C++ espone metodi verificabili in isolamento. Le query SQL sono centralizzate nel layer DAO. |
+
+# **3.  Attori del Sistema**
+
+Un attore rappresenta un ruolo che un'entità esterna assume nell'interazione con il sistema. P-Force prevede i seguenti attori primari e secondari.
+
+| **Attore** | **Descrizione** | **Responsabilità principali** |
+| --- | --- | --- |
+| **Cliente** | Utente finale della piattaforma. Segue programmi di allenamento e piani nutrizionali, traccia i progressi e lascia feedback. | Autenticazione, visualizzazione contenuti, tracciamento, feedback |
+| **Trainer** | Professionista del fitness. Crea e gestisce programmi di allenamento ed esercizi, assegna i programmi e monitora i clienti. | CRUD programmi/esercizi, assegnazione, monitoring |
+| **Nutrizionista** | Esperto di nutrizione. Crea piani alimentari personalizzati e consigli giornalieri, assegna i piani e monitora l'aderenza. | CRUD piani nutrizionali, assegnazione, monitoring |
+| **Sistema** | Attore non umano. Gestisce autenticazione, persistenza dati SQLite, calcolo statistiche e notifiche interne. | Autenticazione, storage, calcolo aggregati |
+
+## **3.1  Gerarchia dei Ruoli**
+
+La piattaforma adotta un modello RBAC (Role-Based Access Control) con tre ruoli distinti. Ogni ruolo estende le funzionalità del precedente:
+
+- Cliente — accesso in sola lettura ai contenuti assegnati, scrittura solo sui propri dati personali e sullo storico.
+
+- Trainer — accesso completo alla gestione dei programmi di allenamento ed esercizi; lettura dei dati dei clienti assegnati.
+
+- Nutrizionista — accesso completo alla gestione dei piani nutrizionali; lettura dei dati dei clienti assegnati.
+
+# **4.  Use Case**
+
+La tabella seguente riassume i principali casi d'uso del sistema, raggruppati per attore. Ogni UC include il flusso principale (happy path).
+
+| **ID** | **Attore** | **Nome Use Case** | **Flusso principale** |
+| --- | --- | --- | --- |
+| **UC-01** | **Cliente** | **Registrazione** | Il cliente inserisce dati personali e ruolo → il sistema crea l'account e restituisce conferma. |
+| **UC-02** | **Cliente** | **Login** | Il cliente invia email+password → il sistema verifica le credenziali e apre la sessione. |
+| **UC-03** | **Cliente** | **Visualizza Programmi** | Il cliente filtra il catalogo per obiettivo/livello/durata → il sistema restituisce la lista. |
+| **UC-04** | **Cliente** | **Avvia Sessione** | Il cliente seleziona un allenamento e avvia la sessione → il sistema fa partire il timer. |
+| **UC-05** | **Cliente** | **Completa Sessione** | Il cliente termina la sessione → il sistema registra durata, esercizi e aggiorna lo storico. |
+| **UC-06** | **Cliente** | **Visualizza Piano Nutriz.** | Il cliente accede al piano alimentare assegnato e ai consigli giornalieri. |
+| **UC-07** | **Cliente** | **Monitora Progressi** | Il cliente accede alla dashboard con grafici di peso, frequenza e performance. |
+| **UC-08** | **Cliente** | **Lascia Feedback** | Il cliente valuta un programma completato con stelle e commento. |
+| **UC-09** | **Trainer** | **Crea Programma Allenamento** | Il trainer inserisce nome, obiettivo, livello, esercizi → il sistema salva il programma. |
+| **UC-10** | **Trainer** | **Modifica Programma** | Il trainer aggiorna un programma esistente → il sistema salva le modifiche. |
+| **UC-11** | **Trainer** | **Gestisce Libreria Esercizi** | Il trainer aggiunge/modifica/elimina esercizi (nome, muscoli, video-link). |
+| **UC-12** | **Trainer** | **Assegna Programma** | Il trainer seleziona un cliente e assegna un programma con data di inizio. |
+| **UC-13** | **Trainer** | **Monitora Clienti** | Il trainer visualizza frequenza, aderenza e progressi dei propri clienti. |
+| **UC-14** | **Nutrizionista** | **Crea Piano Nutrizionale** | Il nutrizionista definisce macro, pasti e alimenti → il sistema salva il piano. |
+| **UC-15** | **Nutrizionista** | **Crea Consiglio Giornaliero** | Il nutrizionista aggiunge suggerimenti nutrizionali associati a un cliente. |
+| **UC-16** | **Nutrizionista** | **Assegna Piano** | Il nutrizionista seleziona un cliente e assegna un piano nutrizionale. |
+| **UC-17** | **Nutrizionista** | **Monitora Aderenza** | Il nutrizionista visualizza il tasso di aderenza ai piani dei propri clienti. |
+
+## **4.1  UC-05 — Dettaglio: Completa Sessione di Allenamento**
+
+### **Precondizioni**
+
+- Il cliente è autenticato.
+
+- Ha selezionato un programma di allenamento (UC-04).
+
+### **Flusso principale**
+
+- Il cliente avvia la sessione e segue gli esercizi proposti.
+
+- Il sistema tiene il timer e mostra il progresso in tempo reale.
+
+- Il cliente preme 'Completa Sessione'.
+
+- Il sistema calcola durata totale, esercizi completati e calorie stimate.
+
+- Il sistema aggiorna lo storico e i grafici di progressi del cliente.
+
+- Il cliente riceve una schermata di riepilogo con i dati della sessione.
+
+### **Flussi alternativi**
+
+- A1 — Il cliente abbandona la sessione: il sistema salva parzialmente i dati con stato 'Interrotta'.
+
+- A2 — Errore di connessione al DB: il sistema mostra un messaggio di errore e non aggiorna lo storico.
+
+# **5.  Vincoli Tecnici**
+
+I vincoli tecnici definiscono le scelte architetturali e tecnologiche obbligatorie del progetto.
+
+## **5.1  Stack Tecnologico**
+
+- Backend: C++ (standard C++17 o superiore) compilato tramite g++ / Clang via VS Code.
+
+- Database: SQLite 3 — accesso diretto tramite sqlite3.h o wrapper ORM minimale.
+
+- Frontend: HTML5, CSS3, JavaScript ES6+ — nessun framework esterno obbligatorio.
+
+- Build System: CMakeLists.txt oppure VS Code tasks.json per la compilazione multi-piattaforma.
+
+## **5.2  Architettura MVC**
+
+Il progetto è strutturato secondo il pattern Model-View-Controller:
+
+- Model (models/) — classi C++ che rappresentano le entità: Utente, Programma, Esercizio, PianoNutrizionale, Sessione, Feedback.
+
+- View (gui/) — interfaccia HTML/CSS/JS che comunica con il backend tramite chiamate locali o IPC.
+
+- Controller (services/) — logica applicativa che orchestra Model e View; espone API interne o handler di eventi.
+
+- Database (database/) — layer DAO: classe DatabaseManager con query SQL parametrizzate e gestione transazioni.
+
+- Utilities (utils/) — classi helper: Logger, Validator, PasswordHasher, DateFormatter.
+
+## **5.3  Persistenza Dati**
+
+Schema SQLite con le seguenti tabelle principali:
+
+- users (id, nome, email, password_hash, ruolo, data_registrazione)
+
+- programmi_allenamento (id, titolo, obiettivo, livello, durata_min, id_trainer)
+
+- esercizi (id, nome, muscoli, descrizione, video_link)
+
+- programma_esercizi (id_programma, id_esercizio, serie, ripetizioni, ordine)
+
+- piani_nutrizionali (id, titolo, kcal_giornaliere, id_nutrizionista)
+
+- sessioni (id, id_utente, id_programma, data, durata_sec, completata)
+
+- feedback (id, id_utente, id_programma, voto, commento, data)
+
+## **5.4  Sicurezza e Qualità del Codice**
+
+- Hashing delle password con bcrypt o SHA-256 salted.
+
+- Query SQL esclusivamente parametrizzate (no string concatenation) per prevenire SQL Injection.
+
+- Gestione errori con eccezioni C++ (std::exception) e log strutturato.
+
+- Smart pointers (std::unique_ptr, std::shared_ptr) in sostituzione dei raw pointer.
+
+- Separazione netta header (.h) e implementazione (.cpp) per ogni classe.
+
+# **6.  Possibili Estensioni**
+
+Le seguenti estensioni non rientrano nello scope della versione corrente ma sono progettualmente previste e architetturalmente compatibili.
+
+| **ID** | **Priorità** | **Estensione** | **Descrizione** |
+| --- | --- | --- | --- |
+| **EXT-01** | **Alta** | **Architettura Client-Server** | Migrazione del backend C++ a server REST/HTTP con frontend separato (SPA Vue/React). |
+| **EXT-02** | **Alta** | **App Mobile** | Wrapper React Native o Flutter per accedere alla piattaforma da smartphone. |
+| **EXT-03** | **Media** | **Notifiche Push** | Sistema di notifiche per promemoria allenamenti e aggiornamenti da parte dei professionisti. |
+| **EXT-04** | **Media** | **Chat in-app** | Messaggistica diretta tra cliente e trainer/nutrizionista per supporto personalizzato. |
+| **EXT-05** | **Media** | **Calendario Integrato** | Vista calendario per pianificare sessioni e scadenze dei programmi. |
+| **EXT-06** | **Bassa** | **Integrazione Wearable** | Connessione a dispositivi fitness (Garmin, Fitbit) per importare dati biometrici automaticamente. |
+| **EXT-07** | **Bassa** | **Pagamenti in-app** | Sottoscrizione premium con accesso a contenuti esclusivi e sessioni di video-coaching. |
+| **EXT-08** | **Bassa** | **AI Coach** | Suggerimenti automatici generati da modello ML per adattare i programmi in base ai progressi. |
+
+## **6.1  Roadmap di Sviluppo**
+
+Si propone una roadmap in tre fasi successive alla consegna universitaria:
+
+- Fase 1 (v1.x) — Stabilizzazione: test unitari con Google Test, documentazione API interna, refactoring DAO.
+
+- Fase 2 (v2.0) — Client-Server: migrazione backend a server HTTP C++ (Crow o Drogon), autenticazione JWT, API REST documentata con OpenAPI.
+
+- Fase 3 (v3.0) — Mobile & AI: app mobile React Native, integrazione wearable, modulo AI Coach basato su modello ONNX.
+
+# **Appendice — Registro delle Revisioni**
+
+| **Versione** | **Data** | **Descrizione** | **Autore** |
+| --- | --- | --- | --- |
+| **v1.0** | 2024/2025 | Prima emissione del documento di Analisi dei Requisiti. | Team P-Force |
+
+	Progetto Universitario  2024/2025	Pag.

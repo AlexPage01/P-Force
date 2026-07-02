@@ -1,0 +1,285 @@
+/* =============================================================================
+   P-FORCE  |  exercise-search.css
+   Stili per il modulo "Ricerca Esercizi" (filtri categoria/livello/muscolo
+   + griglia card). Usa esclusivamente le CSS custom properties già
+   definite in dashboard-cliente.css / dashboard-trainer.css (:root).
+   ============================================================================= */
+
+/* ── Barra di ricerca testuale ─────────────────────────────────────────────────── */
+.exercise-search-bar {
+  position: relative;
+  margin-bottom: var(--space-md);
+}
+
+.exercise-search-bar svg {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-text-3);
+  pointer-events: none;
+}
+
+.exercise-search-input {
+  width: 100%;
+  appearance: none;
+  background-color: var(--color-card-2);
+  border: 1px solid var(--color-border-2);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 0.9rem;
+  padding: 11px 14px 11px 40px;
+  transition: border-color var(--transition-fast);
+}
+
+.exercise-search-input::placeholder { color: var(--color-text-3); }
+
+.exercise-search-input:focus-visible {
+  outline: none;
+  border-color: var(--color-red);
+}
+
+/* ── Barra filtri: 3 select + bottone reset, responsive ──────────────────────────── */
+.exercise-filters-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr) auto;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+
+@media (max-width: 760px) {
+  .exercise-filters-bar {
+    grid-template-columns: 1fr 1fr;
+  }
+  .exercise-filters-bar__reset {
+    grid-column: 1 / -1;
+  }
+}
+
+.exercise-filter-select {
+  appearance: none;
+  width: 100%;
+  background-color: var(--color-card-2);
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239b9aa0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 16px;
+  border: 1px solid var(--color-border-2);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 0.85rem;
+  padding: 10px 32px 10px 12px;
+  cursor: pointer;
+  transition: border-color var(--transition-fast);
+}
+
+.exercise-filter-select:focus-visible {
+  outline: none;
+  border-color: var(--color-red);
+}
+
+.exercise-filter-select:hover {
+  border-color: var(--color-border-2);
+}
+
+.exercise-filters-bar__reset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-2);
+  background-color: transparent;
+  color: var(--color-text-2);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.exercise-filters-bar__reset:hover {
+  color: var(--color-text);
+  border-color: var(--color-border-2);
+}
+
+/* ── Chip dei filtri attivi (rimovibili singolarmente) ────────────────────────────── */
+.exercise-active-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: var(--space-md);
+}
+
+.exercise-active-filters[hidden] { display: none; }
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--color-red-border);
+  background-color: var(--color-red-glow);
+  color: var(--color-red-text);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.filter-chip:hover { background-color: rgba(229, 22, 42, 0.28); }
+
+.filter-chip--clear-all {
+  border-style: dashed;
+  border-color: var(--color-border-2);
+  background-color: transparent;
+  color: var(--color-text-2);
+}
+
+.filter-chip--clear-all:hover {
+  background-color: var(--color-card-2);
+  color: var(--color-text);
+}
+
+/* ── Contatore risultati ─────────────────────────────────────────────────────────── */
+.exercise-results-count {
+  font-size: 0.8rem;
+  color: var(--color-text-2);
+  margin-bottom: var(--space-sm);
+}
+
+/* ── Griglia card esercizio ──────────────────────────────────────────────────────── */
+.exercise-results-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: var(--space-md);
+}
+
+.exercise-results-grid[aria-busy="true"] {
+  min-height: 160px;
+  opacity: 0.5;
+}
+
+/* ── Singola card esercizio ──────────────────────────────────────────────────────── */
+.exercise-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  background-color: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  transition: border-color var(--transition-fast), transform var(--transition-fast),
+              background-color var(--transition-fast);
+}
+
+.exercise-card:hover {
+  border-color: var(--color-red-border);
+  background-color: var(--color-card-2);
+  transform: translateY(-2px);
+}
+
+.exercise-card:focus-visible {
+  outline: 2px solid var(--color-red);
+  outline-offset: 2px;
+}
+
+.exercise-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.exercise-card__name {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 0;
+  line-height: 1.3;
+}
+
+.exercise-card__desc {
+  font-size: 0.8rem;
+  color: var(--color-text-2);
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.exercise-card__meta {
+  display: flex;
+  gap: var(--space-md);
+}
+
+.exercise-card__meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.74rem;
+  color: var(--color-text-3);
+}
+
+.exercise-card__muscles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.muscle-chip {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.muscle-chip--primario {
+  background-color: var(--color-red-glow);
+  color: var(--color-red-text);
+  border: 1px solid var(--color-red-border);
+}
+
+.muscle-chip--secondario {
+  background-color: var(--color-surface);
+  color: var(--color-text-2);
+  border: 1px solid var(--color-border-2);
+}
+
+/* ── Stato vuoto (nessun risultato) ──────────────────────────────────────────────── */
+.exercise-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xl) var(--space-md);
+  text-align: center;
+  color: var(--color-text-2);
+}
+
+.exercise-empty-state[hidden] { display: none; }
+
+.exercise-empty-state svg {
+  color: var(--color-text-3);
+}
+
+.exercise-empty-state__title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.exercise-empty-state__sub {
+  font-size: 0.82rem;
+  max-width: 360px;
+}

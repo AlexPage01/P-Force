@@ -1,0 +1,46 @@
+{
+	"sources" : 
+	[
+		{
+			"file" : "C:/Users/Alessandro/Desktop/P-Force_5/P-Force/build/_deps/httplib-subbuild/CMakeFiles/httplib-populate"
+		},
+		{
+			"file" : "C:/Users/Alessandro/Desktop/P-Force_5/P-Force/build/_deps/httplib-subbuild/CMakeFiles/0b0a780404884545bf640380e6cfdf6c/httplib-populate.rule"
+		},
+		{
+			"file" : "C:/Users/Alessandro/Desktop/P-Force_5/P-Force/build/_deps/httplib-subbuild/CMakeFiles/9df0bb86dd54cd7d415dc6e2608ce761/httplib-populate-complete.rule"
+		},
+		{
+			"file" : "C:/Users/Alessandro/Desktop/P-Force_5/P-Force/build/_deps/httplib-subbuild/CMakeFiles/28ec18f9921e88b9fe3edb6c579ade36/httplib-populate-build.rule"
+		},
+		{
+			"file" : "C:/Users/Alessandro/Desktop/P-Force_5/P-Force/build/_deps/httplib-subbuild/CMakeFiles/28ec18f9921e88b9fe3edb6c579ade36/httplib-populate-configure.rule"
+		},
+		{
+			"file" : "C:/Users/Alessandro/Desktop/P-Force_5/P-Force/build/_deps/httplib-subbuild/CMakeFiles/28ec18f9921e88b9fe3edb6c579ade36/httplib-populate-download.rule"
+		},
+		{
+			"file" : "C:/Users/Alessandro/Desktop/P-Force_5/P-Force/build/_deps/httplib-subbuild/CMakeFiles/28ec18f9921e88b9fe3edb6c579ade36/httplib-populate-install.rule"
+		},
+		{
+			"file" : "C:/Users/Alessandro/Desktop/P-Force_5/P-Force/build/_deps/httplib-subbuild/CMakeFiles/28ec18f9921e88b9fe3edb6c579ade36/httplib-populate-mkdir.rule"
+		},
+		{
+			"file" : "C:/Users/Alessandro/Desktop/P-Force_5/P-Force/build/_deps/httplib-subbuild/CMakeFiles/28ec18f9921e88b9fe3edb6c579ade36/httplib-populate-patch.rule"
+		},
+		{
+			"file" : "C:/Users/Alessandro/Desktop/P-Force_5/P-Force/build/_deps/httplib-subbuild/CMakeFiles/28ec18f9921e88b9fe3edb6c579ade36/httplib-populate-test.rule"
+		},
+		{
+			"file" : "C:/Users/Alessandro/Desktop/P-Force_5/P-Force/build/_deps/httplib-subbuild/CMakeFiles/28ec18f9921e88b9fe3edb6c579ade36/httplib-populate-update.rule"
+		}
+	],
+	"target" : 
+	{
+		"labels" : 
+		[
+			"httplib-populate"
+		],
+		"name" : "httplib-populate"
+	}
+}

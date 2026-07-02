@@ -1,0 +1,234 @@
+**P-FORCE  **— Progettazione Database SQLite  v1.0
+
+**P-FORCE**
+
+Digital Gym Platform
+
+**PROGETTAZIONE DATABASE SQLITE**
+
+Analisi Entità · Relazioni · Schema 3NF · Script SQL
+
+Progetto Universitario  •  Anno Accademico 2024/2025
+
+# **1.  Analisi delle Entità**
+
+Il database di P-Force è organizzato in quattro layer logici che rispecchiano i domini funzionali della piattaforma: utenti e autenticazione, fitness (programmi e sessioni), nutrizione (piani e alimenti), e feedback trasversali. Ogni entità è mappata su una singola tabella SQLite seguendo il principio una-tabella-un-concetto.
+
+| **Entità / Tabella** | **Descrizione** | **Attributi chiave** |
+| --- | --- | --- |
+| **utenti** | Anagrafica e autenticazione di tutti i ruoli | id, nome, cognome, email, password_hash, ruolo, attivo |
+| **profili_cliente** | Dati biometrici e obiettivo del cliente (1:1) | id_utente (PK+FK), data_nascita, altezza_cm, peso_iniziale |
+| **progressi** | Serie temporale misurazioni biometriche | id, id_utente, data_misura, peso_kg, bmi, massa_grassa_pct |
+| **obiettivi** | Lookup obiettivi fitness | id, nome, descrizione |
+| **muscoli** | Lookup gruppi muscolari | id, nome |
+| **categorie_esercizi** | Lookup categorie (Forza, Cardio, HIIT…) | id, nome |
+| **esercizi** | Libreria globale esercizi | id, nome, descrizione, id_categoria, video_link |
+| **esercizio_muscoli** | Ponte N:M esercizi ↔ muscoli (primario/sec.) | id_esercizio, id_muscolo, tipo |
+| **programmi_allenamento** | Programmi creati dai Trainer | id, titolo, livello, durata_settimane, id_trainer |
+| **programma_esercizi** | Composizione programma: esercizi per giorno | id, id_programma, id_esercizio, settimana, giorno, serie |
+| **assegnazioni_programmi** | Trainer assegna programma a cliente | id, id_programma, id_cliente, id_trainer, data_inizio, stato |
+| **sessioni** | Esecuzioni di allenamento (storico) | id, id_cliente, id_assegnazione, data_inizio, durata_sec, stato |
+| **sessione_esercizi** | Dettaglio esercizi svolti per sessione | id, id_sessione, id_esercizio, serie_eseguite, peso_eff |
+| **alimenti** | Libreria alimenti con macronutrienti | id, nome, kcal_per_100g, proteine_g, carboidrati_g, grassi_g |
+| **piani_nutrizionali** | Piani alimentari creati dai Nutrizionisti | id, titolo, kcal_giornaliere, id_nutrizionista |
+| **pasti** | Pasti di un piano (Colazione, Pranzo…) | id, id_piano, nome, ordine, orario_suggerito |
+| **pasto_alimenti** | Composizione pasto: alimenti + grammature | id, id_pasto, id_alimento, quantita_g |
+| **consiglio_giornaliero** | Consigli nutrizionali Nutrizionista→Cliente | id, id_nutrizionista, id_cliente, data, testo, letto |
+| **assegnazioni_piani** | Nutrizionista assegna piano a cliente | id, id_piano, id_cliente, id_nutrizionista, stato |
+| **feedback** | Valutazioni cliente su programmi/piani | id, id_cliente, id_programma│id_piano, voto, commento |
+
+**Scelta progettuale: **Il ruolo (cliente/trainer/nutrizionista) è un attributo di utenti anziché tre tabelle separate (STI — Single Table Inheritance). Questo semplifica l'autenticazione con un'unica query e permette futura migrazione RBAC senza ristrutturare lo schema.
+
+# **2.  Relazioni e Cardinalità**
+
+Ogni relazione è analizzata con la cardinalità minima e massima secondo la notazione (min,max). Le relazioni N:M sono sempre risolte con tabelle ponte esplicite (no colonne array), garantendo la prima forma normale e la coerenza referenziale.
+
+| **Entità A** | **Entità B** | **Cardinalità** | **Motivazione** |
+| --- | --- | --- | --- |
+| **utenti** | **profili_cliente** | **1 : 1** | Un utente Cliente ha esattamente un profilo biometrico |
+| **utenti** | **progressi** | **1 : N** | Un cliente registra più misurazioni nel tempo |
+| **utenti** | **programmi_allenamento** | **1 : N** | Un Trainer crea più programmi |
+| **utenti** | **piani_nutrizionali** | **1 : N** | Un Nutrizionista crea più piani |
+| **programmi_allenamento** | **esercizi** | **N : M** | Un programma include più esercizi; un esercizio appare in più programmi → programma_esercizi |
+| **esercizi** | **muscoli** | **N : M** | Un esercizio lavora più muscoli; un muscolo è coinvolto in più esercizi → esercizio_muscoli |
+| **utenti (trainer)** | **assegnazioni_programmi** | **1 : N** | Un Trainer assegna più programmi a clienti diversi |
+| **utenti (cliente)** | **assegnazioni_programmi** | **1 : N** | Un cliente riceve più assegnazioni nel tempo |
+| **assegnazioni_programmi** | **sessioni** | **1 : N** | Un'assegnazione genera più sessioni di allenamento |
+| **sessioni** | **sessione_esercizi** | **1 : N** | Una sessione registra più esercizi eseguiti |
+| **piani_nutrizionali** | **pasti** | **1 : N** | Un piano si articola in più pasti |
+| **pasti** | **alimenti** | **N : M** | Un pasto contiene più alimenti; un alimento è in più pasti → pasto_alimenti |
+| **utenti (nutrizionista)** | **assegnazioni_piani** | **1 : N** | Un Nutrizionista assegna più piani a clienti |
+| **utenti (cliente)** | **feedback** | **1 : N** | Un cliente lascia più feedback su oggetti diversi |
+| **programmi_allenamento** | **feedback** | **1 : N** | Un programma accumula più feedback |
+| **piani_nutrizionali** | **feedback** | **1 : N** | Un piano accumula più feedback |
+
+# **3.  Diagramma ER Testuale**
+
+Il diagramma seguente mostra la struttura del database organizzata per layer. Le frecce indicano le dipendenze tramite chiave esterna. Le tabelle ponte N:M sono indicate esplicitamente.
+
+LOOKUP TABLES
+
+obiettivi ──────────────────────────────────────────────────────────────────
+
+muscoli                                                                     
+
+categorie_esercizi                                                          
+
+                                                                            
+
+CORE USER LAYER                                                             
+
+utenti ─────────┬──── profili_cliente  (1:1)                               
+
+  │ (trainer)   ├──── progressi        (1:N)                               
+
+  │             └──── consiglio_giornaliero (1:N, come nutrizionista)       
+
+  │                                                                         
+
+FITNESS LAYER                                                               
+
+  ├─ programmi_allenamento ─── programma_esercizi ─┐                       
+
+  │                                                  │                      
+
+  │             esercizi ───── esercizio_muscoli     │ (ponte N:M)          
+
+  │                  └─────────────────────────────── ┘                    
+
+  ├─ assegnazioni_programmi (Trainer→Cliente)                               
+
+  │         └── sessioni ── sessione_esercizi                               
+
+                                                                            
+
+NUTRITION LAYER                                                             
+
+  ├─ piani_nutrizionali ── pasti ── pasto_alimenti ── alimenti              
+
+  └─ assegnazioni_piani (Nutrizionista→Cliente)                             
+
+                                                                            
+
+FEEDBACK LAYER                                                              
+
+  feedback ──┬── programmi_allenamento                                      
+
+             └── piani_nutrizionali                                         
+
+### **Legenda**
+
+- ─── : relazione con chiave esterna
+
+- 1:1  : relazione uno a uno (FK = PK nella tabella satellite)
+
+- 1:N  : un record genera molti record nell'entità collegata
+
+- N:M  : relazione molti-a-molti risolta con tabella ponte
+
+# **4.  Normalizzazione fino alla 3NF**
+
+Lo schema è progettato per rispettare le prime tre forme normali (1NF, 2NF, 3NF) e per la maggior parte delle tabelle raggiunge la BCNF (Boyce-Codd Normal Form).
+
+| **Forma** | **Verifica** | **Stato** |
+| --- | --- | --- |
+| **1NF** | Tutti gli attributi sono atomici (nessun campo multivalore). Le ripetizioni_eff in sessione_esercizi è una stringa JSON controllata, non un array in colonna. | **✓** |
+| **2NF** | Ogni attributo non-chiave dipende dall'intera chiave primaria. Le tabelle ponte (programma_esercizi, pasto_alimenti) hanno attributi propri (serie, quantita_g) dipendenti dalla coppia (FK1, FK2), non da una sola. | **✓** |
+| **3NF** | Nessuna dipendenza transitiva: bmi in progressi è calcolato via trigger (non da peso+altezza in tabelle diverse). I valori di dominio (ruolo, livello, stato) sono CHECK constraint o FK a lookup table, non duplicati. | **✓** |
+| **BCNF** | In programma_esercizi, il vincolo UNIQUE(id_programma, settimana, giorno, ordine) è la chiave candidata; ogni attributo dipende dalla stessa chiave → BCNF rispettata. | **✓** |
+
+## **4.1  Casi specifici di normalizzazione**
+
+### **Separazione profili_cliente da utenti**
+
+Gli attributi biometrici (altezza, peso, sesso) dipendono funzionalmente dall'utente, ma solo se il ruolo è 'cliente'. Inserirli in utenti violerebbe la 3NF per transitività (attributo dipende da ruolo, non direttamente da id). La tabella satellite profili_cliente con PK = FK risolve il problema.
+
+### **Tabella ponte programma_esercizi**
+
+La relazione N:M programma↔esercizi porta attributi propri: serie, ripetizioni, peso_kg, ordine, giorno. Questi attributi dipendono dalla coppia (id_programma, id_esercizio) nella stessa settimana/giorno, non da una sola FK → la tabella ponte è in 2NF e 3NF.
+
+### **Libreria alimenti normalizzata**
+
+I macronutrienti (proteine_g, carboidrati_g, grassi_g) sono proprietà intrinseche dell'alimento, non del piano. Una dipendenza transitiva piano→pasto→alimento→kcal sarebbe violazione 3NF se le kcal fossero in pasto_alimenti. La libreria alimenti centralizzata elimina la ridondanza.
+
+### **Feedback con CHECK di esclusività**
+
+Anziché due tabelle separate (feedback_programma, feedback_piano), un'unica tabella feedback con due FK nullable e un CHECK constraint garantisce che esattamente un target sia valorizzato. Questa scelta riduce la duplicazione del codice DAO.
+
+# **5.  Viste e Layer DAO**
+
+Lo schema definisce cinque viste SQL pronte per essere esposte dal layer DAO (database/DatabaseManager). Le viste incapsulano le JOIN complesse e semplificano i Controller MVC.
+
+| **Vista** | **Scopo** | **Utilizzo DAO** |
+| --- | --- | --- |
+| **v_profilo_cliente** | Unisce utenti + profili_cliente + obiettivi → profilo completo per la dashboard | DAO.getProfiloCliente(id) |
+| **v_ultimo_progresso** | Subquery correlata: ultima riga di progressi per utente → widget peso attuale | DAO.getUltimoProgresso(id) |
+| **v_sessioni_riepilogo** | Sessioni con conteggio esercizi completati, nome programma e cliente → storico attività | DAO.getSessioniCliente(id) |
+| **v_aderenza_settimanale** | Sessioni completate negli ultimi 7 giorni per cliente → KPI pannello Trainer | DAO.getAderenzaSettimanale() |
+| **v_rating_programmi** | COUNT + AVG dei feedback per programma → catalogo con rating | DAO.getCatalogo() |
+
+# **6.  Trigger di Integrità e Automazione**
+
+### **trg_programma_modifica  /  trg_piano_modifica**
+
+Aggiornano automaticamente la colonna data_modifica ad ogni UPDATE, eliminando la necessità di gestire questo campo nel Controller.
+
+### **trg_calcola_bmi**
+
+Al momento dell'INSERT in progressi, calcola il BMI del cliente usando l'altezza memorizzata in profili_cliente. Formula: peso_kg / (altezza_m)². Il risultato è arrotondato a 2 decimali. Il trigger si attiva solo se altezza_cm è presente nel profilo.
+
+### **trg_utente_accesso**
+
+Hook di logging per aggiornamenti a ultimo_accesso; la logica effettiva è delegata al DAO (UPDATE utenti SET ultimo_accesso = ... WHERE id = ?).
+
+# **7.  Strategia degli Indici**
+
+Gli indici sono definiti sulle colonne usate nelle clausole WHERE e JOIN più frequenti, minimizzando il numero di full-table scan. Tutti gli indici UNIQUE corrispondono a vincoli di business reali.
+
+- idx_utenti_email — ricerca autenticazione (lookup O(log n) invece di O(n))
+
+- idx_utenti_ruolo — listing di tutti i trainer/nutrizionisti nel pannello admin
+
+- idx_progressi_utente_data — query storico pesi con ORDER BY data DESC
+
+- idx_sessioni_cliente — cronologia sessioni per dashboard cliente
+
+- idx_ap_cliente / idx_ap_trainer — join nelle query di monitoring
+
+- idx_feedback_programma / idx_feedback_piano — aggregazione rating
+
+# **8.  Vincoli di Integrità e Configurazione SQLite**
+
+### **PRAGMA foreign_keys = ON**
+
+SQLite disabilita le FK per default; questo PRAGMA deve essere eseguito ad ogni connessione nel costruttore di DatabaseManager. In C++: sqlite3_exec(db, "PRAGMA foreign_keys = ON", nullptr, nullptr, nullptr).
+
+### **PRAGMA journal_mode = WAL**
+
+Write-Ahead Logging consente letture concorrenti durante scritture, migliorando le performance in scenari multi-thread (es. aggiornamento sessione + lettura dashboard simultanea).
+
+### **ON DELETE CASCADE / RESTRICT / SET NULL**
+
+- CASCADE: profili_cliente, progressi, sessioni, sessione_esercizi, feedback → eliminando un utente si eliminano tutti i suoi dati correlati.
+
+- RESTRICT: programma_esercizi → un esercizio non può essere eliminato se usato in un programma attivo.
+
+- SET NULL: id_obiettivo, id_categoria → eliminare un lookup non invalida il contenuto esistente.
+
+# **Appendice — Struttura File nel Progetto**
+
+Lo script SQL deve essere salvato in:
+
+database/schema.sql
+
+Il layer DAO è implementato in:
+
+database/DatabaseManager.h
+
+database/DatabaseManager.cpp
+
+Alla prima esecuzione, DatabaseManager legge ed esegue schema.sql tramite sqlite3_exec per creare le tabelle se non esistono (IF NOT EXISTS).
+
+**Best practice C++: **Usare sqlite3_prepare_v2 + sqlite3_bind_* per ogni query parametrizzata. Mai concatenare stringhe SQL. Wrappare ogni operazione in un try/catch con eccezione custom DatabaseException : std::runtime_error.
+
+	Progetto Universitario  2024/2025	Database Design

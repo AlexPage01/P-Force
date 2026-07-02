@@ -1,0 +1,15 @@
+# Caso di studio
+
+Palestra digitale
+
+Una startup nel settore del benessere desidera sviluppare una piattaforma digitale che consenta agli utenti di allenarsi da casa e ricevere consigli personalizzati sia sull’attività fisica che sull’alimentazione.
+
+Il sistema deve prevedere due principali tipologie di utenti: da un lato i clienti, interessati a seguire programmi di allenamento e piani nutrizionali, dall’altro i trainer e nutrizionisti, responsabili della creazione e gestione dei contenuti.
+
+Gli utenti devono potersi registrare e accedere tramite credenziali personali. Una volta autenticati, i clienti devono poter consultare programmi di allenamento organizzati per obiettivo, livello di difficoltà o durata, e selezionare quelli più adatti alle proprie esigenze. Il sistema deve consentire di tracciare le sessioni svolte, registrando ad esempio gli allenamenti completati e il tempo dedicato.
+
+Parallelamente, il sistema deve offrire suggerimenti nutrizionali, attraverso piani alimentari o consigli giornalieri associati al profilo dell’utente. I clienti devono poter visualizzare le indicazioni ricevute e monitorare la propria adesione ai programmi proposti.
+
+Dal lato dei trainer e nutrizionisti, il sistema deve consentire la creazione e modifica di programmi di allenamento e piani nutrizionali, nonché la gestione degli utenti associati. Deve inoltre essere possibile monitorare i progressi degli utenti, analizzando dati come frequenza degli allenamenti e livello di partecipazione.
+
+La piattaforma deve mantenere traccia delle attività degli utenti nel tempo, permettendo di costruire uno storico utile sia per l’utente stesso sia per i professionisti che lo seguono. Deve essere inoltre possibile prevedere la raccolta di feedback sui programmi seguiti.

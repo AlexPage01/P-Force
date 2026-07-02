@@ -1,0 +1,213 @@
+<!--
+  =============================================================================
+  P-FORCE | Snippet di integrazione — Esportazione PDF
+  =============================================================================
+
+  ISTRUZIONI DI INSTALLAZIONE
+  ----------------------------------------------------------------------------
+  1) In ciascuna pagina che deve offrire l'export (dashboard-cliente.html,
+     dashboard-trainer.html, dashboard-nutrizionista.html), nell'<head>:
+
+       <link rel="stylesheet" href="pdf-export.css" />
+
+  2) Prima della chiusura di </body>, NELL'ORDINE INDICATO (fondamentale:
+     AutoTable estende `window.jspdf.jsPDF.API`, quindi deve caricarsi
+     dopo jsPDF e prima di pdf-export.js):
+
+       <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+       <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+       <script src="pdf-export.js" defer></script>
+
+     Se la pagina include anche progress-charts.js (per il report
+     progressi con grafici incorporati), caricarlo PRIMA di pdf-export.js
+     in modo che i canvas #pesoChartCanvas/#bmiChartCanvas siano già
+     renderizzati quando l'utente clicca "Esporta PDF":
+
+       <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+       <script src="progress-charts.js" defer></script>
+       <script src="pdf-export.js" defer></script>
+
+  3) Aggiungere un container per i toast di esito (una sola volta per
+     pagina, in fondo al body, prima degli script):
+
+       <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  4) Inserire i pulsanti di export dove servono, usando la convenzione
+     data-pdf-export (vedi sezione 8 di pdf-export.js per il binding
+     automatico). Esempi pronti all'uso sotto, in "MARKUP DA INSERIRE".
+
+  ----------------------------------------------------------------------------
+  NOTA SUI DATI: endpoint richiesti lato Controller C++
+  ----------------------------------------------------------------------------
+  Il modulo fa fetch verso questi endpoint (Controller già esistenti nel
+  progetto, da estendere con un metodo "vista completa" se non già presente):
+
+    GET /api/workout/programma/:id   -> WorkoutController
+        Risposta: Workout serializzato + slots, ognuno con nomeEsercizio
+        già denormalizzato (la JOIN la fa il DAO, come da
+        WorkoutExerciseSlot::nomeEsercizio — vedi Workout.h).
+
+    GET /api/nutrition/piano/:id     -> NutritionController
+        Risposta: NutritionPlan serializzato + pasti, ognuno con
+        alimenti[].nomeAlimento e macrosPorzione già calcolati da
+        FoodItem::calcolaMacrosPer() lato DAO/Service (vedi Meal.h /
+        FoodItem.h — Meal::getMacrosTotali() è la stessa fonte di verità
+        usata qui per il subtotale per pasto).
+
+    GET /api/progressi/storico       -> stesso endpoint già usato da
+        progress-charts.js (vedi quel modulo per il contratto JSON
+        completo). Nessun nuovo endpoint da scrivere se quel modulo è
+        già stato integrato.
+
+  Se questi tre metodi "vista completa con relazioni" non esistono ancora
+  nei rispettivi Controller, è sufficiente aggiungere un metodo che fa la
+  query con JOIN già prevista dal Model (Workout::getSlots(),
+  NutritionPlan::getPasti()) e serializza in JSON — nessuna nuova logica
+  di dominio, solo un endpoint di lettura in più.
+
+  ============================================================================= -->
+
+
+<!-- ===========================================================================
+     MARKUP DA INSERIRE — ESEMPIO 1: pulsante export scheda allenamento
+     (da inserire nella card del programma attivo, dashboard-cliente.html
+     o dashboard-trainer.html nell'editor di un Workout)
+=========================================================================== -->
+
+<button
+  class="pdf-export-btn"
+  type="button"
+  data-pdf-export="scheda"
+  data-pdf-id="42"
+  data-pdf-cliente-nome="Marco Rossi"
+>
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>
+  Esporta PDF
+</button>
+
+
+<!-- ===========================================================================
+     MARKUP DA INSERIRE — ESEMPIO 2: pulsante export piano alimentare
+     (da inserire nella card del piano attivo, dashboard-cliente.html o
+     dashboard-nutrizionista.html nell'editor di un NutritionPlan)
+=========================================================================== -->
+
+<button
+  class="pdf-export-btn"
+  type="button"
+  data-pdf-export="piano"
+  data-pdf-id="17"
+  data-pdf-cliente-nome="Marco Rossi"
+>
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>
+  Esporta PDF
+</button>
+
+
+<!-- ===========================================================================
+     MARKUP DA INSERIRE — ESEMPIO 3: pulsante export report progressi
+     (da inserire nella sezione Progressi, accanto ai grafici di
+     progress-charts.js — vedi nota su includiGrafici sotto)
+=========================================================================== -->
+
+<button
+  class="pdf-export-btn pdf-export-btn--primary"
+  type="button"
+  data-pdf-export="progressi"
+>
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>
+  Esporta report PDF
+</button>
+
+
+<!-- ===========================================================================
+     MARKUP DA INSERIRE — container toast (UNA SOLA VOLTA per pagina)
+=========================================================================== -->
+
+<div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+
+<!-- =============================================================================
+     USO PROGRAMMATICO (alternativa al binding automatico data-pdf-export)
+     ============================================================================= -->
+
+<script>
+// Esempio: generare il PDF della scheda allenamento da dati già in memoria
+// (es. dopo che il Trainer ha appena salvato il programma, senza un nuovo
+// fetch). Vedi window.PForcePdfExport in pdf-export.js per l'API completa.
+//
+// PForcePdfExport.esportaSchedaAllenamento({
+//   titolo: 'Push Pull Legs 6gg',
+//   descrizione: 'Programma di forza e ipertrofia su split PPL...',
+//   livello: 'INTERMEDIO',
+//   durataSettimane: 4,
+//   sessioniSettimana: 6,
+//   trainerNome: 'Luca Bianchi',
+//   slots: [
+//     { settimana: 1, giorno: 1, ordine: 1, nomeEsercizio: 'Panca piana',
+//       serie: 4, ripetizioni: 8, pesoKg: 60, recuperoSec: 120, note: '' },
+//     // ...
+//   ],
+// }, { clienteNome: 'Marco Rossi' });
+</script>
+
+
+<!-- =============================================================================
+     SCHELETRO C++ ALTERNATIVO (OPZIONE B — generazione PDF server-side)
+     Da NON includere nel frontend: riportato qui solo come riferimento
+     architetturale, vedi spiegazione completa in testa a pdf-export.js
+     (sezione "PERCHE' CLIENT-SIDE E NON SERVER-SIDE").
+     ============================================================================= -->
+
+<!--
+// === services/PdfExportService.h =============================================
+//
+// Interfaccia di un eventuale Service C++ per generazione PDF server-side
+// (libreria consigliata: libharu/libhpdf — header-only friendly, licenza
+// permissiva). Coerente con l'architettura MVC esistente: il Controller
+// (es. WorkoutController::esportaSchedaPdf) delegherebbe a questo Service,
+// che a sua volta legge i Model già esistenti (Workout, NutritionPlan,
+// ProgressRecord) senza introdurre nuova logica di dominio — solo
+// serializzazione in byte PDF anziché in JSON.
+
+#pragma once
+#include "Workout.h"
+#include "NutritionPlan.h"
+#include "ProgressRecord.h"
+#include <vector>
+#include <cstdint>
+
+namespace pforce {
+
+class PdfExportService {
+public:
+    // Restituisce il PDF come buffer di byte grezzi, pronto per essere
+    // scritto nel body della risposta HTTP con Content-Type: application/pdf
+    // (es. via un wrapper RAII attorno a HPDF_Doc, in stile DatabaseManager).
+    [[nodiscard]] std::vector<uint8_t> esportaSchedaAllenamento(const Workout& workout) const;
+    [[nodiscard]] std::vector<uint8_t> esportaPianoAlimentare(const NutritionPlan& piano) const;
+    [[nodiscard]] std::vector<uint8_t> esportaReportProgressi(const std::vector<ProgressRecord>& storico) const;
+};
+
+} // namespace pforce
+
+// Il Controller esporrebbe poi, ad esempio:
+//
+//   std::vector<uint8_t> WorkoutController::esportaSchedaPdf(int idProgramma);
+//
+// e il layer HTTP (fuori dallo scope di questo progetto MVC puro, gestito
+// dal framework REST scelto) si limiterebbe a impostare
+// Content-Type: application/pdf e scrivere il buffer nel body.
+//
+// Lato JS, il fronte cambierebbe da doc.save(...) (jsPDF) a:
+//
+//   async function scaricaPdfDaServer(url, nomeFile) {
+//     const res = await fetch(url, { credentials: 'same-origin' });
+//     const blob = await res.blob();
+//     const link = document.createElement('a');
+//     link.href = window.URL.createObjectURL(blob);
+//     link.download = nomeFile;
+//     link.click();
+//     window.URL.revokeObjectURL(link.href);
+//   }
+-->

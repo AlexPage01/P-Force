@@ -1,0 +1,105 @@
+{
+  "tests": 15,
+  "name": "AllTests",
+  "testsuites": [
+    {
+      "name": "DatabaseIntegrationTest",
+      "tests": 6,
+      "testsuite": [
+        {
+          "name": "BE01_ApreConnessioneEAttivaForeignKeys",
+          "file": "C:\\Users\\Alessandro\\Desktop\\P-Force_5\\P-Force\\tests\\test_database_integration.cpp",
+          "line": 94
+        },
+        {
+          "name": "BE03_TriggerCodeMappaEmailGiaRegistrata",
+          "file": "C:\\Users\\Alessandro\\Desktop\\P-Force_5\\P-Force\\tests\\test_database_integration.cpp",
+          "line": 114
+        },
+        {
+          "name": "DB01_EmailDuplicataCaseInsensitive",
+          "file": "C:\\Users\\Alessandro\\Desktop\\P-Force_5\\P-Force\\tests\\test_database_integration.cpp",
+          "line": 147
+        },
+        {
+          "name": "DB05_MassaMagraNonSuperaPesoTotale",
+          "file": "C:\\Users\\Alessandro\\Desktop\\P-Force_5\\P-Force\\tests\\test_database_integration.cpp",
+          "line": 159
+        },
+        {
+          "name": "DB06_DataMisurazioneFuturaRifiutata",
+          "file": "C:\\Users\\Alessandro\\Desktop\\P-Force_5\\P-Force\\tests\\test_database_integration.cpp",
+          "line": 175
+        },
+        {
+          "name": "DB10_BmiCalcolatoDalTriggerNonDaCpp",
+          "file": "C:\\Users\\Alessandro\\Desktop\\P-Force_5\\P-Force\\tests\\test_database_integration.cpp",
+          "line": 191
+        }
+      ]
+    },
+    {
+      "name": "DatabaseManagerStandalone",
+      "tests": 1,
+      "testsuite": [
+        {
+          "name": "BE02_PathNonValidoLanciaEccezionePulita",
+          "file": "C:\\Users\\Alessandro\\Desktop\\P-Force_5\\P-Force\\tests\\test_database_integration.cpp",
+          "line": 104
+        }
+      ]
+    },
+    {
+      "name": "ValidatorStandalone",
+      "tests": 1,
+      "testsuite": [
+        {
+          "name": "BE04_RifiutaEmailVuotaSenzaQueryDb",
+          "file": "C:\\Users\\Alessandro\\Desktop\\P-Force_5\\P-Force\\tests\\test_database_integration.cpp",
+          "line": 137
+        }
+      ]
+    },
+    {
+      "name": "PasswordHasher",
+      "tests": 7,
+      "testsuite": [
+        {
+          "name": "HashIsSaltedAndNonDeterministic",
+          "file": "C:\\Users\\Alessandro\\Desktop\\P-Force_5\\P-Force\\tests\\test_password_hasher.cpp",
+          "line": 28
+        },
+        {
+          "name": "SerializeFormatIsWellFormed",
+          "file": "C:\\Users\\Alessandro\\Desktop\\P-Force_5\\P-Force\\tests\\test_password_hasher.cpp",
+          "line": 37
+        },
+        {
+          "name": "VerifySucceedsWithCorrectPassword",
+          "file": "C:\\Users\\Alessandro\\Desktop\\P-Force_5\\P-Force\\tests\\test_password_hasher.cpp",
+          "line": 48
+        },
+        {
+          "name": "VerifyFailsWithWrongPassword",
+          "file": "C:\\Users\\Alessandro\\Desktop\\P-Force_5\\P-Force\\tests\\test_password_hasher.cpp",
+          "line": 56
+        },
+        {
+          "name": "NeedsRehashFalseOnFreshHash",
+          "file": "C:\\Users\\Alessandro\\Desktop\\P-Force_5\\P-Force\\tests\\test_password_hasher.cpp",
+          "line": 64
+        },
+        {
+          "name": "NeedsRehashTrueOnOutdatedIterations",
+          "file": "C:\\Users\\Alessandro\\Desktop\\P-Force_5\\P-Force\\tests\\test_password_hasher.cpp",
+          "line": 72
+        },
+        {
+          "name": "VerifyThrowsOnCorruptedHash",
+          "file": "C:\\Users\\Alessandro\\Desktop\\P-Force_5\\P-Force\\tests\\test_password_hasher.cpp",
+          "line": 82
+        }
+      ]
+    }
+  ]
+}

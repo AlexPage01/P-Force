@@ -1,0 +1,44 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="18.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <CustomBuild Include="C:\Users\Alessandro\Desktop\P-Force_5\P-Force\build\_deps\googletest-subbuild\CMakeFiles\44bf41c0b9b983d142da3c610b4f4d1b\googletest-populate-mkdir.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\Alessandro\Desktop\P-Force_5\P-Force\build\_deps\googletest-subbuild\CMakeFiles\44bf41c0b9b983d142da3c610b4f4d1b\googletest-populate-download.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\Alessandro\Desktop\P-Force_5\P-Force\build\_deps\googletest-subbuild\CMakeFiles\44bf41c0b9b983d142da3c610b4f4d1b\googletest-populate-update.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\Alessandro\Desktop\P-Force_5\P-Force\build\_deps\googletest-subbuild\CMakeFiles\44bf41c0b9b983d142da3c610b4f4d1b\googletest-populate-patch.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\Alessandro\Desktop\P-Force_5\P-Force\build\_deps\googletest-subbuild\CMakeFiles\44bf41c0b9b983d142da3c610b4f4d1b\googletest-populate-configure.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\Alessandro\Desktop\P-Force_5\P-Force\build\_deps\googletest-subbuild\CMakeFiles\44bf41c0b9b983d142da3c610b4f4d1b\googletest-populate-build.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\Alessandro\Desktop\P-Force_5\P-Force\build\_deps\googletest-subbuild\CMakeFiles\44bf41c0b9b983d142da3c610b4f4d1b\googletest-populate-install.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\Alessandro\Desktop\P-Force_5\P-Force\build\_deps\googletest-subbuild\CMakeFiles\44bf41c0b9b983d142da3c610b4f4d1b\googletest-populate-test.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\Alessandro\Desktop\P-Force_5\P-Force\build\_deps\googletest-subbuild\CMakeFiles\365fb4c5e36de4907b8da85205d89c64\googletest-populate-complete.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\Alessandro\Desktop\P-Force_5\P-Force\build\_deps\googletest-subbuild\CMakeFiles\17f9a1d13585b67d10b41ac31d1753ce\googletest-populate.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\Alessandro\Desktop\P-Force_5\P-Force\build\_deps\googletest-subbuild\CMakeLists.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="C:\Users\Alessandro\Desktop\P-Force_5\P-Force\build\_deps\googletest-subbuild\CMakeFiles\googletest-populate" />
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="CMake Rules">
+      <UniqueIdentifier>{B187398B-F5B5-30DA-B006-014D13A1EE11}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

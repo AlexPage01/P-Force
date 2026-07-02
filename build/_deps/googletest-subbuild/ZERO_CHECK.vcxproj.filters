@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="18.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <CustomBuild Include="C:\Users\Alessandro\Desktop\P-Force_5\P-Force\build\_deps\googletest-subbuild\CMakeFiles\17f9a1d13585b67d10b41ac31d1753ce\generate.stamp.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="CMake Rules">
+      <UniqueIdentifier>{B187398B-F5B5-30DA-B006-014D13A1EE11}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

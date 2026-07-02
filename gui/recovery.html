@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>P-Force — Recupera password</title>
+  <!--
+    Riusa register.css (foglio di stile autonomo: definisce le proprie
+    variabili :root e le classi base .field/.btn/.auth-form/.alert/
+    .brand-panel), invece di creare un terzo file CSS quasi identico a
+    login.css/register.css solo per questa pagina.
+  -->
+  <link rel="stylesheet" href="register.css" />
+</head>
+<body>
+
+  <!-- =====================================================================
+       LAYOUT SPLIT: colonna sinistra decorativa + colonna destra form
+       Stesso pattern di gui/login.html.
+  ====================================================================== -->
+  <div class="page-grid">
+
+    <!-- ── COLONNA SINISTRA: branding decorativo ── -->
+    <aside class="brand-panel" aria-hidden="true">
+      <div class="brand-panel__inner">
+        <div class="brand-logo">
+          <span class="brand-logo__mark">P</span>
+          <span class="brand-logo__name">P-Force</span>
+        </div>
+
+        <p class="brand-tagline">
+          Recupera l'accesso<br />al tuo account in pochi passaggi.
+        </p>
+
+        <div class="brand-deco" aria-hidden="true">
+          <div class="brand-deco__ring brand-deco__ring--lg"></div>
+          <div class="brand-deco__ring brand-deco__ring--sm"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ── COLONNA DESTRA: form ── -->
+    <main class="form-panel">
+      <div class="form-panel__inner">
+
+        <div class="mobile-logo" aria-label="P-Force">
+          <span class="mobile-logo__mark">P</span>
+          <span class="mobile-logo__name">P-Force</span>
+        </div>
+
+        <!-- ===================================================================
+             STEP 1 — Richiesta email
+        =================================================================== -->
+        <div id="stepRichiesta">
+          <header class="form-header">
+            <h1 class="form-header__title">Password dimenticata?</h1>
+            <p class="form-header__subtitle">
+              Inserisci l'email del tuo account: ti mostreremo un link per reimpostare la password.
+            </p>
+          </header>
+
+          <div class="alert alert--error" id="recoveryError" role="alert" aria-live="assertive" hidden>
+            <svg class="alert__icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                 viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="8" x2="12" y2="12"/>
+              <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            <span class="alert__text" id="recoveryErrorText">Errore generico.</span>
+          </div>
+
+          <form class="auth-form" id="recoveryForm" novalidate autocomplete="on">
+            <div class="field" id="fieldEmail">
+              <label class="field__label" for="email">Email</label>
+              <div class="field__input-wrap">
+                <svg class="field__icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                     viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                  <polyline points="22,6 12,13 2,6"/>
+                </svg>
+                <input
+                  class="field__input"
+                  type="email"
+                  id="email"
+                  name="email"
+                  placeholder="mario@esempio.it"
+                  autocomplete="email"
+                  inputmode="email"
+                  required
+                  aria-required="true"
+                  aria-describedby="emailError"
+                />
+              </div>
+              <span class="field__error" id="emailError" role="alert" aria-live="polite"></span>
+            </div>
+
+            <button class="btn btn--primary" type="submit" id="submitBtn">
+              <span class="btn__text">Invia istruzioni</span>
+              <svg class="btn__spinner" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                   viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+                   aria-hidden="true" style="display:none">
+                <line x1="12" y1="2" x2="12" y2="6"/>
+                <line x1="12" y1="18" x2="12" y2="22"/>
+                <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/>
+                <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/>
+                <line x1="2" y1="12" x2="6" y2="12"/>
+                <line x1="18" y1="12" x2="22" y2="12"/>
+                <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"/>
+                <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"/>
+              </svg>
+            </button>
+          </form>
+
+          <p class="form-footer">
+            Ricordi la password?
+            <a class="form-footer__link" href="login.html">Accedi</a>
+          </p>
+        </div>
+
+        <!-- ===================================================================
+             STEP 2 — Esito richiesta (email simulata)
+        =================================================================== -->
+        <div id="stepEsito" hidden>
+          <header class="form-header">
+            <h1 class="form-header__title">Controlla la tua email</h1>
+            <p class="form-header__subtitle" id="esitoSubtitle">
+              Se l'indirizzo è registrato, riceverai le istruzioni per reimpostare la password.
+            </p>
+          </header>
+
+          <!--
+            Box "email simulata": questo progetto universitario non ha un
+            server SMTP configurato (vedi nota in AuthController.h). Il
+            backend restituisce il link di reset direttamente nella risposta
+            HTTP invece di spedirlo via email reale — qui lo mostriamo a
+            video al posto della casella di posta, con la stessa logica
+            applicativa (token con scadenza a 30 minuti, monouso).
+          -->
+          <div class="alert alert--warning" id="simulatedEmailBox" hidden>
+            <svg class="alert__icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                 viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="16" x2="12" y2="12"/>
+              <line x1="12" y1="8" x2="12.01" y2="8"/>
+            </svg>
+            <span class="alert__text">
+              Demo locale — nessun server email è configurato in questo progetto, quindi nessuna
+              email reale viene inviata. Usa questo link per continuare (valido 30 minuti):<br />
+              <a id="simulatedResetLink" class="form-footer__link" href="#" style="word-break: break-all;"></a>
+            </span>
+          </div>
+
+          <p class="form-footer">
+            <a class="form-footer__link" href="login.html">Torna al login</a>
+          </p>
+        </div>
+
+      </div><!-- /form-panel__inner -->
+    </main>
+
+  </div><!-- /page-grid -->
+
+  <script src="recovery.js" defer></script>
+</body>
+</html>

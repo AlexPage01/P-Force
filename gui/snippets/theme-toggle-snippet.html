@@ -1,0 +1,198 @@
+<!--
+  =============================================================================
+  P-FORCE | Snippet di integrazione — Sistema Dark Mode
+  =============================================================================
+
+  FILE DEL MODULO (3 file, ruoli distinti — leggere prima di integrare):
+
+    theme-init.js    Script anti-FOUC, sincrono, va in head PRIMA dei CSS.
+                      Decide il tema iniziale (localStorage -> OS -> dark)
+                      e lo scrive su html data-theme="..." prima del paint.
+
+    pforce-theme.css Ridefinisce le CSS custom properties di colore già
+                      usate da OGNI pagina del progetto, per i due valori
+                      di [data-theme]. Va incluso DOPO il CSS di pagina.
+
+    theme-toggle.js  Il modulo "vero": gestisce i click sul toggle, la
+                      persistenza dei cambi successivi, la sincronizzazione
+                      multi-toggle/multi-tab/sistema operativo. Può essere
+                      caricato defer come gli altri script del progetto.
+
+  ----------------------------------------------------------------------------
+  ISTRUZIONI DI INSTALLAZIONE — DA APPLICARE A OGNI PAGINA HTML DEL PROGETTO
+  (login.html, register.html, dashboard-cliente.html, dashboard-trainer.html,
+  dashboard-nutrizionista.html, dashboard-admin.html)
+  ----------------------------------------------------------------------------
+
+  1) Nell'head, COME PRIMISSIMA RIGA dopo il meta charset, PRIMA di
+     qualsiasi link rel="stylesheet": lo script anti-FOUC, sincrono,
+     SENZA l'attributo defer (è fondamentale: deve eseguire prima che il
+     browser inizi a dipingere la pagina con i colori del CSS):
+
+       <meta charset="UTF-8" />
+       <script src="theme-init.js"></script>
+       <!-- da qui in poi i normali <link rel="stylesheet"> di pagina -->
+
+  2) Subito dopo aver linkato il CSS specifico della pagina (es.
+     dashboard-cliente.css), linkare il modulo tema, che deve venire DOPO
+     per poter ridefinire le stesse custom properties:
+
+       <link rel="stylesheet" href="dashboard-cliente.css" />
+       <link rel="stylesheet" href="pforce-theme.css" />
+
+  3) Sul tag html stesso, aggiungere la classe che sopprime le
+     transizioni durante il primissimo render (rimossa automaticamente
+     da theme-toggle.js un istante dopo il caricamento — vedi commento
+     in quel file, sezione 6):
+
+       <html lang="it" class="theme-transitions-disabled">
+
+  4) (Opzionale ma consigliato) Aggiungere/aggiornare il meta theme-color,
+     che theme-toggle.js terrà sincronizzato automaticamente ad ogni
+     cambio tema:
+
+       <meta name="theme-color" content="#0d0d0f" />
+
+  5) Prima della chiusura di </body>, fra gli altri script della pagina
+     (l'ordine rispetto agli script applicativi non è vincolante: il
+     modulo è autonomo e si auto-inizializza al DOMContentLoaded):
+
+       <script src="theme-toggle.js" defer></script>
+
+  6) Inserire il markup del toggle (vedi "MARKUP DA INSERIRE" sotto) nel
+     punto desiderato di ciascuna pagina — tipicamente in fondo alla
+     sidebar nelle dashboard, o vicino al link "Accedi"/"Registrati"
+     nelle pagine di autenticazione. Si può inserire PIÙ DI UN TOGGLE
+     nella stessa pagina (es. uno desktop in sidebar + uno nel drawer
+     mobile): theme-toggle.js li sincronizza automaticamente tutti.
+
+  ============================================================================= -->
+
+
+<!-- ===========================================================================
+     MARKUP DA INSERIRE — VARIANTE 1: toggle compatto (icona sole/luna)
+     Pensato per la sidebar delle dashboard, vicino al link "Logout" o
+     alle info utente.
+=========================================================================== -->
+
+<button
+  class="theme-toggle"
+  type="button"
+  role="switch"
+  aria-checked="false"
+  aria-label="Passa al tema chiaro"
+>
+  <span class="theme-toggle__thumb">
+    <svg class="theme-toggle__icon--moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+    </svg>
+    <svg class="theme-toggle__icon--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4"/>
+      <line x1="12" y1="2" x2="12" y2="4"/>
+      <line x1="12" y1="20" x2="12" y2="22"/>
+      <line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/>
+      <line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/>
+      <line x1="2" y1="12" x2="4" y2="12"/>
+      <line x1="20" y1="12" x2="22" y2="12"/>
+      <line x1="4.93" y1="19.07" x2="6.34" y2="17.66"/>
+      <line x1="17.66" y1="6.34" x2="19.07" y2="4.93"/>
+    </svg>
+  </span>
+</button>
+
+
+<!-- ===========================================================================
+     MARKUP DA INSERIRE — VARIANTE 2: riga con etichetta testuale
+     Pensato per un pannello "Impostazioni" o in fondo alla sidebar con
+     più contesto testuale ("Tema scuro").
+=========================================================================== -->
+
+<div class="theme-toggle-row">
+  <span class="theme-toggle-row__label">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+    </svg>
+    Tema scuro
+  </span>
+
+  <button
+    class="theme-toggle"
+    type="button"
+    role="switch"
+    aria-checked="false"
+    aria-label="Passa al tema chiaro"
+  >
+    <span class="theme-toggle__thumb">
+      <svg class="theme-toggle__icon--moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg>
+      <svg class="theme-toggle__icon--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"/>
+        <line x1="12" y1="2" x2="12" y2="4"/>
+        <line x1="12" y1="20" x2="12" y2="22"/>
+        <line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/>
+        <line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/>
+        <line x1="2" y1="12" x2="4" y2="12"/>
+        <line x1="20" y1="12" x2="22" y2="12"/>
+        <line x1="4.93" y1="19.07" x2="6.34" y2="17.66"/>
+        <line x1="17.66" y1="6.34" x2="19.07" y2="4.93"/>
+      </svg>
+    </span>
+  </button>
+</div>
+
+
+<!-- =============================================================================
+     ESEMPIO COMPLETO — head minimale di una pagina P-Force con Dark Mode
+     integrato, per chiarezza sull'ordine esatto degli elementi.
+     ============================================================================= -->
+
+<!--
+<!DOCTYPE html>
+<html lang="it" class="theme-transitions-disabled">
+<head>
+  <meta charset="UTF-8" />
+  <script src="theme-init.js"></script>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0d0d0f" />
+  <title>P-Force | Dashboard Cliente</title>
+
+  <link rel="stylesheet" href="dashboard-cliente.css" />
+  <link rel="stylesheet" href="pforce-theme.css" />
+  <link rel="stylesheet" href="progress-charts.css" />
+  <link rel="stylesheet" href="workout-timer.css" />
+  <link rel="stylesheet" href="exercise-search.css" />
+  <link rel="stylesheet" href="pdf-export.css" />
+</head>
+<body>
+  ...
+
+  <script src="dashboard-cliente.js" defer></script>
+  <script src="theme-toggle.js" defer></script>
+  ...
+</body>
+</html>
+-->
+
+
+<!-- =============================================================================
+     USO PROGRAMMATICO (alternativa al click sul markup .theme-toggle)
+     ============================================================================= -->
+
+<script>
+// Lettura del tema corrente, ad es. per scegliere quale variante di
+// un'immagine o di un grafico Chart.js caricare in base al tema attivo:
+//
+//   const temaAttivo = window.PForceTheme.get(); // 'dark' | 'light'
+//
+// Impostazione programmatica (es. da un pannello impostazioni più ricco
+// in futuro, con radio button "Scuro / Chiaro / Sistema" invece del
+// semplice switch binario):
+//
+//   window.PForceTheme.set('light');
+//
+// Toggle programmatico (equivalente al click sul markup .theme-toggle):
+//
+//   window.PForceTheme.toggle();
+</script>

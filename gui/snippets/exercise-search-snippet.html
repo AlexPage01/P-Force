@@ -1,0 +1,98 @@
+<!--
+  =============================================================================
+  P-FORCE | Snippet di integrazione — Ricerca Esercizi
+  =============================================================================
+
+  ISTRUZIONI DI INSTALLAZIONE
+  ----------------------------------------------------------------------------
+  1) Nella pagina ospitante (tipicamente dashboard-trainer.html, nell'editor
+     di un Workout dove il Trainer compone gli slot esercizio; oppure una
+     nuova sotto-sezione "Libreria esercizi"), aggiungere nell'<head>:
+
+       <link rel="stylesheet" href="exercise-search.css" />
+
+  2) Inserire il blocco "MARKUP DA INSERIRE" qui sotto nel punto della
+     pagina in cui deve comparire la libreria filtrabile (es. dentro un
+     tab-panel dedicato, o in una modale "Aggiungi esercizio al programma").
+
+  3) Prima della chiusura di </body>:
+
+       <script src="exercise-search.js" defer></script>
+
+     Il modulo è completamente autonomo: si auto-inizializza al
+     DOMContentLoaded se trova #exerciseSearchModule nel DOM. Nessun'altra
+     dipendenza richiesta.
+
+  4) (Opzionale) Per reagire alla selezione di un esercizio — ad esempio
+     per aggiungerlo come nuovo WorkoutExerciseSlot nell'editor del
+     programma — ascoltare l'evento custom emesso dal modulo:
+
+       document.addEventListener('pforce:exercise-selected', (ev) => {
+         const esercizio = ev.detail; // stesso oggetto del payload API
+         // es. apri modale "Imposta serie/ripetizioni/peso" per
+         // esercizio.id, esercizio.nome, ecc.
+       });
+
+  5) (Opzionale) Per integrare con un sistema di tab esistente (lazy init,
+     stesso pattern di progress-charts.js), invocare manualmente:
+
+       window.PForceExerciseSearch.init();
+
+     quando la tab/sezione che contiene il modulo viene mostrata per la
+     prima volta, invece di affidarsi al solo DOMContentLoaded.
+
+  ============================================================================= -->
+
+
+<!-- ===========================================================================
+     MARKUP DA INSERIRE — modulo ricerca esercizi con filtri
+=========================================================================== -->
+
+<article class="card" id="exerciseSearchModule">
+  <div class="card__header card__header--simple">
+    <h2 class="card__title">Libreria esercizi</h2>
+    <span class="exercise-results-count" id="exerciseResultsCount">— esercizi</span>
+  </div>
+
+  <!-- Ricerca testuale libera sul nome dell'esercizio -->
+  <div class="exercise-search-bar">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input
+      class="exercise-search-input"
+      id="exerciseSearchInput"
+      type="search"
+      placeholder="Cerca esercizio per nome..."
+      aria-label="Cerca esercizio per nome"
+    />
+  </div>
+
+  <!-- Filtri: categoria / livello / gruppo muscolare -->
+  <div class="exercise-filters-bar" role="group" aria-label="Filtri ricerca esercizi">
+    <select class="exercise-filter-select" id="exerciseFilterCategoria" aria-label="Filtra per categoria">
+      <!-- Opzioni popolate dinamicamente da exercise-search.js -->
+    </select>
+    <select class="exercise-filter-select" id="exerciseFilterLivello" aria-label="Filtra per livello di difficoltà">
+      <!-- Opzioni popolate dinamicamente da exercise-search.js -->
+    </select>
+    <select class="exercise-filter-select" id="exerciseFilterMuscolo" aria-label="Filtra per gruppo muscolare">
+      <!-- Opzioni popolate dinamicamente da exercise-search.js -->
+    </select>
+    <button class="exercise-filters-bar__reset" id="exerciseResetFiltersBtn" type="button">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+      Azzera filtri
+    </button>
+  </div>
+
+  <!-- Chip dei filtri attualmente attivi, generate dinamicamente -->
+  <div class="exercise-active-filters" id="exerciseActiveFilters" hidden></div>
+
+  <!-- Griglia risultati -->
+  <div class="exercise-results-grid" id="exerciseResultsGrid"></div>
+
+  <!-- Stato vuoto: nessun esercizio corrisponde ai filtri -->
+  <div class="exercise-empty-state" id="exerciseEmptyState" hidden>
+    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <span class="exercise-empty-state__title">Nessun esercizio trovato</span>
+    <span class="exercise-empty-state__sub">Prova a modificare o azzerare i filtri di ricerca.</span>
+  </div>
+</article>

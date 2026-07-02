@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>P-Force — Crea account</title>
+  <link rel="stylesheet" href="register.css" />
+</head>
+<body>
+
+  <!-- =====================================================================
+       LAYOUT: colonna sinistra decorativa + colonna destra wizard form
+       La registrazione usa un wizard a 3 step (dati personali → ruolo → password).
+       La colonna sinistra scompare su mobile (<768px).
+  ====================================================================== -->
+  <div class="page-grid">
+
+    <!-- ── COLONNA SINISTRA: branding ── -->
+    <aside class="brand-panel" aria-hidden="true">
+      <div class="brand-panel__inner">
+
+        <div class="brand-logo">
+          <span class="brand-logo__mark">P</span>
+          <span class="brand-logo__name">P-Force</span>
+        </div>
+
+        <p class="brand-tagline">
+          Inizia il tuo percorso.<br />Il tuo corpo ti ringrazierà.
+        </p>
+
+        <!-- Step indicator decorativo (specchia lo step del wizard) -->
+        <div class="brand-steps" id="brandSteps" aria-hidden="true">
+          <div class="brand-step brand-step--active" data-step="1">
+            <div class="brand-step__dot"></div>
+            <div class="brand-step__label">Dati personali</div>
+          </div>
+          <div class="brand-step" data-step="2">
+            <div class="brand-step__dot"></div>
+            <div class="brand-step__label">Scegli il tuo ruolo</div>
+          </div>
+          <div class="brand-step" data-step="3">
+            <div class="brand-step__dot"></div>
+            <div class="brand-step__label">Imposta la password</div>
+          </div>
+        </div>
+
+        <div class="brand-deco" aria-hidden="true">
+          <div class="brand-deco__ring brand-deco__ring--lg"></div>
+          <div class="brand-deco__ring brand-deco__ring--sm"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ── COLONNA DESTRA: wizard ── -->
+    <main class="form-panel">
+      <div class="form-panel__inner">
+
+        <!-- Logo mobile -->
+        <div class="mobile-logo" aria-label="P-Force">
+          <span class="mobile-logo__mark">P</span>
+          <span class="mobile-logo__name">P-Force</span>
+        </div>
+
+        <!-- Barra progress steps (mobile + desktop) -->
+        <nav class="steps-nav" aria-label="Progresso registrazione">
+          <div class="steps-nav__track" aria-hidden="true">
+            <div class="steps-nav__fill" id="stepsFill" style="width: 0%"></div>
+          </div>
+          <ol class="steps-nav__list" role="list">
+            <li class="steps-nav__item steps-nav__item--active" data-step="1"
+                aria-current="step" aria-label="Step 1: Dati personali">
+              <span class="steps-nav__bubble">1</span>
+              <span class="steps-nav__label">Dati</span>
+            </li>
+            <li class="steps-nav__item" data-step="2"
+                aria-label="Step 2: Ruolo">
+              <span class="steps-nav__bubble">2</span>
+              <span class="steps-nav__label">Ruolo</span>
+            </li>
+            <li class="steps-nav__item" data-step="3"
+                aria-label="Step 3: Password">
+              <span class="steps-nav__bubble">3</span>
+              <span class="steps-nav__label">Password</span>
+            </li>
+          </ol>
+        </nav>
+
+        <!-- Alert errore globale -->
+        <div class="alert alert--error" id="regError" role="alert" aria-live="assertive" hidden>
+          <svg class="alert__icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+               viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <span class="alert__text" id="regErrorText"></span>
+        </div>
+
+        <!-- ════════════════════════════════════════════
+             STEP 1 — Dati personali
+        ════════════════════════════════════════════ -->
+        <section class="wizard-step wizard-step--active" id="step1" aria-labelledby="step1Title">
+          <header class="form-header">
+            <h1 class="form-header__title" id="step1Title">Crea account</h1>
+            <p class="form-header__subtitle">Inizia con i tuoi dati personali.</p>
+          </header>
+
+          <div class="auth-form">
+
+            <div class="field-row">
+              <!-- Nome -->
+              <div class="field" id="fieldNome">
+                <label class="field__label" for="nome">Nome</label>
+                <div class="field__input-wrap">
+                  <svg class="field__icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                       viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                       stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                  </svg>
+                  <input class="field__input" type="text" id="nome" name="nome"
+                    placeholder="Mario" autocomplete="given-name"
+                    required aria-required="true" aria-describedby="nomeError" />
+                </div>
+                <span class="field__error" id="nomeError" role="alert" aria-live="polite"></span>
+              </div>
+
+              <!-- Cognome -->
+              <div class="field" id="fieldCognome">
+                <label class="field__label" for="cognome">Cognome</label>
+                <div class="field__input-wrap">
+                  <svg class="field__icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                       viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                       stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                  </svg>
+                  <input class="field__input" type="text" id="cognome" name="cognome"
+                    placeholder="Rossi" autocomplete="family-name"
+                    required aria-required="true" aria-describedby="cognomeError" />
+                </div>
+                <span class="field__error" id="cognomeError" role="alert" aria-live="polite"></span>
+              </div>
+            </div>
+
+            <!-- Username -->
+            <div class="field" id="fieldUsername">
+              <label class="field__label" for="username">Username</label>
+              <div class="field__input-wrap">
+                <svg class="field__icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                     viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                  <circle cx="12" cy="7" r="4"/>
+                </svg>
+                <input class="field__input" type="text" id="username" name="username"
+                  placeholder="mario_rossi" autocomplete="username"
+                  required aria-required="true" aria-describedby="usernameError usernameHint"
+                  minlength="3" maxlength="30"
+                  pattern="[a-zA-Z0-9_\-]+" />
+              </div>
+              <span class="field__hint" id="usernameHint">3–30 caratteri. Solo lettere, numeri, _ e -</span>
+              <span class="field__error" id="usernameError" role="alert" aria-live="polite"></span>
+            </div>
+
+            <!-- Email -->
+            <div class="field" id="fieldEmail">
+              <label class="field__label" for="email">Email</label>
+              <div class="field__input-wrap">
+                <svg class="field__icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                     viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                  <polyline points="22,6 12,13 2,6"/>
+                </svg>
+                <input class="field__input" type="email" id="email" name="email"
+                  placeholder="mario@esempio.it" autocomplete="email" inputmode="email"
+                  required aria-required="true" aria-describedby="emailError" />
+              </div>
+              <span class="field__error" id="emailError" role="alert" aria-live="polite"></span>
+            </div>
+
+            <button class="btn btn--primary" type="button" id="btnStep1Next">
+              Continua
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                   viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"/>
+                <polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </button>
+          </div>
+        </section>
+
+        <!-- ════════════════════════════════════════════
+             STEP 2 — Selezione ruolo
+        ════════════════════════════════════════════ -->
+        <section class="wizard-step" id="step2" aria-labelledby="step2Title" hidden>
+          <header class="form-header">
+            <h1 class="form-header__title" id="step2Title">Chi sei?</h1>
+            <p class="form-header__subtitle">Scegli il ruolo con cui accederai alla piattaforma.</p>
+          </header>
+
+          <div class="auth-form">
+            <!-- Role cards -->
+            <div class="role-grid" role="radiogroup" aria-labelledby="step2Title" aria-required="true"
+                 id="roleGrid" aria-describedby="roleError">
+
+              <!-- Cliente -->
+              <label class="role-card" for="roleCliente">
+                <input class="role-card__radio" type="radio"
+                  id="roleCliente" name="ruolo" value="cliente" />
+                <div class="role-card__inner">
+                  <div class="role-card__icon-wrap" aria-hidden="true">
+                    <!-- Icona persona -->
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28"
+                         viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                      <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                  </div>
+                  <div class="role-card__name">Cliente</div>
+                  <div class="role-card__desc">Mi alleno e seguo un piano nutrizionale</div>
+                </div>
+                <div class="role-card__check" aria-hidden="true">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                       viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                       stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                </div>
+              </label>
+
+              <!-- Trainer -->
+              <label class="role-card" for="roleTrainer">
+                <input class="role-card__radio" type="radio"
+                  id="roleTrainer" name="ruolo" value="trainer" />
+                <div class="role-card__inner">
+                  <div class="role-card__icon-wrap" aria-hidden="true">
+                    <!-- Icona manubrio (SVG custom) -->
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28"
+                         viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M6 4v16"/>
+                      <path d="M18 4v16"/>
+                      <path d="M3 8h3"/>
+                      <path d="M18 8h3"/>
+                      <path d="M3 16h3"/>
+                      <path d="M18 16h3"/>
+                      <line x1="6" y1="12" x2="18" y2="12"/>
+                    </svg>
+                  </div>
+                  <div class="role-card__name">Trainer</div>
+                  <div class="role-card__desc">Creo programmi e seguo i miei clienti</div>
+                </div>
+                <div class="role-card__check" aria-hidden="true">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                       viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                       stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                </div>
+              </label>
+
+              <!-- Nutrizionista -->
+              <label class="role-card" for="roleNutrizionista">
+                <input class="role-card__radio" type="radio"
+                  id="roleNutrizionista" name="ruolo" value="nutrizionista" />
+                <div class="role-card__inner">
+                  <div class="role-card__icon-wrap" aria-hidden="true">
+                    <!-- Icona foglia/mela -->
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28"
+                         viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 22c-3.87 0-7-3.13-7-7 0-3.53 2.61-6.44 6-6.93V5c0-.55.45-1 1-1s1 .45 1 1v3.07c3.39.49 6 3.4 6 6.93 0 3.87-3.13 7-7 7z"/>
+                      <path d="M9 15c.5-2 2-3.5 3-4"/>
+                    </svg>
+                  </div>
+                  <div class="role-card__name">Nutrizionista</div>
+                  <div class="role-card__desc">Elaboro piani alimentari personalizzati</div>
+                </div>
+                <div class="role-card__check" aria-hidden="true">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                       viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                       stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                </div>
+              </label>
+
+            </div>
+            <span class="field__error" id="roleError" role="alert" aria-live="polite"></span>
+
+            <div class="btn-group">
+              <button class="btn btn--secondary" type="button" id="btnStep2Back">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                     viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="19" y1="12" x2="5" y2="12"/>
+                  <polyline points="12 19 5 12 12 5"/>
+                </svg>
+                Indietro
+              </button>
+              <button class="btn btn--primary" type="button" id="btnStep2Next">
+                Continua
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                     viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="5" y1="12" x2="19" y2="12"/>
+                  <polyline points="12 5 19 12 12 19"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ════════════════════════════════════════════
+             STEP 3 — Password
+        ════════════════════════════════════════════ -->
+        <section class="wizard-step" id="step3" aria-labelledby="step3Title" hidden>
+          <header class="form-header">
+            <h1 class="form-header__title" id="step3Title">Imposta la password</h1>
+            <p class="form-header__subtitle">Scegli una password sicura per il tuo account.</p>
+          </header>
+
+          <div class="auth-form">
+
+            <!-- Password -->
+            <div class="field" id="fieldPassword">
+              <label class="field__label" for="password">Password</label>
+              <div class="field__input-wrap">
+                <svg class="field__icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                     viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+                <input class="field__input" type="password" id="password" name="password"
+                  placeholder="Almeno 8 caratteri" autocomplete="new-password"
+                  required aria-required="true"
+                  aria-describedby="passwordError pwdStrengthDesc"
+                  minlength="8" />
+                <button class="field__toggle-pwd" type="button" id="togglePassword"
+                  aria-label="Mostra password" aria-pressed="false">
+                  <svg class="icon-eye" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                       viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                       stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                  <svg class="icon-eye-off" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                       viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                       stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                       aria-hidden="true" style="display:none">
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                    <line x1="1" y1="1" x2="23" y2="23"/>
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Strength meter -->
+              <div class="pwd-strength" aria-hidden="true">
+                <div class="pwd-strength__bar">
+                  <div class="pwd-strength__fill" id="pwdStrengthFill"></div>
+                </div>
+                <span class="pwd-strength__label" id="pwdStrengthLabel"></span>
+              </div>
+              <p class="sr-only" id="pwdStrengthDesc" aria-live="polite"></p>
+
+              <!-- Requisiti password -->
+              <ul class="pwd-reqs" id="pwdReqs" aria-label="Requisiti password" role="list">
+                <li class="pwd-reqs__item" id="req-length" data-req="length">
+                  <span class="pwd-reqs__icon" aria-hidden="true"></span>
+                  Almeno 8 caratteri
+                </li>
+                <li class="pwd-reqs__item" id="req-upper" data-req="upper">
+                  <span class="pwd-reqs__icon" aria-hidden="true"></span>
+                  Almeno una lettera maiuscola
+                </li>
+                <li class="pwd-reqs__item" id="req-number" data-req="number">
+                  <span class="pwd-reqs__icon" aria-hidden="true"></span>
+                  Almeno un numero
+                </li>
+                <li class="pwd-reqs__item" id="req-special" data-req="special">
+                  <span class="pwd-reqs__icon" aria-hidden="true"></span>
+                  Almeno un carattere speciale (!@#$%...)
+                </li>
+              </ul>
+
+              <span class="field__error" id="passwordError" role="alert" aria-live="polite"></span>
+            </div>
+
+            <!-- Conferma password -->
+            <div class="field" id="fieldConferma">
+              <label class="field__label" for="confermaPassword">Conferma password</label>
+              <div class="field__input-wrap">
+                <svg class="field__icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                     viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+                <input class="field__input" type="password" id="confermaPassword" name="confermaPassword"
+                  placeholder="Ripeti la password" autocomplete="new-password"
+                  required aria-required="true" aria-describedby="confermaError" />
+                <button class="field__toggle-pwd" type="button" id="toggleConferma"
+                  aria-label="Mostra conferma password" aria-pressed="false">
+                  <svg class="icon-eye" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                       viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                       stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                  <svg class="icon-eye-off" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                       viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                       stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                       aria-hidden="true" style="display:none">
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                    <line x1="1" y1="1" x2="23" y2="23"/>
+                  </svg>
+                </button>
+              </div>
+              <span class="field__error" id="confermaError" role="alert" aria-live="polite"></span>
+            </div>
+
+            <div class="btn-group">
+              <button class="btn btn--secondary" type="button" id="btnStep3Back">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                     viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="19" y1="12" x2="5" y2="12"/>
+                  <polyline points="12 19 5 12 12 5"/>
+                </svg>
+                Indietro
+              </button>
+              <button class="btn btn--primary" type="button" id="btnSubmit">
+                <span class="btn__text">Crea account</span>
+                <svg class="btn__spinner" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                     viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+                     aria-hidden="true" style="display:none">
+                  <line x1="12" y1="2" x2="12" y2="6"/>
+                  <line x1="12" y1="18" x2="12" y2="22"/>
+                  <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/>
+                  <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/>
+                  <line x1="2" y1="12" x2="6" y2="12"/>
+                  <line x1="18" y1="12" x2="22" y2="12"/>
+                  <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"/>
+                  <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"/>
+                </svg>
+              </button>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ════════════════════════════════════════════
+             STEP 4 — Successo (schermata finale)
+        ════════════════════════════════════════════ -->
+        <section class="wizard-step" id="stepSuccess" aria-labelledby="successTitle" hidden>
+          <div class="success-panel">
+            <div class="success-panel__icon" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36"
+                   viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </div>
+            <h2 class="success-panel__title" id="successTitle">Account creato!</h2>
+            <p class="success-panel__text" id="successText">
+              Benvenuto su P-Force. Verrai reindirizzato alla dashboard tra
+              <strong id="redirectCountdown">3</strong> secondi.
+            </p>
+            <a class="btn btn--primary" id="successRedirectBtn" href="#">
+              Vai alla dashboard
+            </a>
+          </div>
+        </section>
+
+        <!-- Footer link login -->
+        <p class="form-footer" id="formFooter">
+          Hai già un account?
+          <a class="form-footer__link" href="login.html">Accedi</a>
+        </p>
+
+      </div><!-- /form-panel__inner -->
+    </main>
+
+  </div><!-- /page-grid -->
+
+  <script src="register.js" defer></script>
+</body>
+</html>

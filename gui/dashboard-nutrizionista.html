@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>P-Force — Dashboard Nutrizionista</title>
+  <link rel="stylesheet" href="dashboard-nutrizionista.css" />
+</head>
+<body>
+
+  <div class="app-shell">
+
+    <!-- =====================================================================
+         SIDEBAR
+    ====================================================================== -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar__logo">
+        <span class="sidebar__logo-mark">P</span>
+        <span class="sidebar__logo-name">P-Force</span>
+      </div>
+
+      <nav class="sidebar__nav" aria-label="Navigazione principale">
+        <div class="nav-section-label">Nutrizionista</div>
+
+        <button class="nav-item nav-item--active" data-section="overview" type="button">
+          <svg class="nav-item__icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+          Dashboard
+        </button>
+
+        <button class="nav-item" data-section="clienti" type="button">
+          <svg class="nav-item__icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          I miei clienti
+          <span class="nav-item__badge" id="clientCountBadge">0</span>
+        </button>
+
+        <button class="nav-item" data-section="piani" type="button">
+          <svg class="nav-item__icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Piani alimentari
+        </button>
+
+        <button class="nav-item" data-section="consigli" type="button">
+          <svg class="nav-item__icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Consigli
+        </button>
+
+        <button class="nav-item" data-section="alimenti" type="button">
+          <svg class="nav-item__icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c-3.87 0-7-3.13-7-7 0-3.53 2.61-6.44 6-6.93V5c0-.55.45-1 1-1s1 .45 1 1v3.07c3.39.49 6 3.4 6 6.93 0 3.87-3.13 7-7 7z"/></svg>
+          Libreria alimenti
+        </button>
+
+        <button class="nav-item" data-section="statistiche" type="button">
+          <svg class="nav-item__icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Statistiche
+        </button>
+
+        <div class="nav-divider"></div>
+        <div class="nav-section-label">Account</div>
+
+        <button class="nav-item" data-section="profilo" type="button">
+          <svg class="nav-item__icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Profilo
+        </button>
+
+        <a class="nav-item" href="login.html" id="logoutLink">
+          <svg class="nav-item__icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Esci
+        </a>
+      </nav>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- =====================================================================
+         MAIN
+    ====================================================================== -->
+    <div class="main-wrap">
+
+      <header class="topbar">
+        <button class="topbar__menu-btn" id="menuBtn" aria-label="Apri menu" aria-expanded="false">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+
+        <div class="topbar__greeting">
+          <div class="topbar__greeting-title">Dashboard Nutrizionista — <span id="userName">Dott.ssa Sara Bianchi</span></div>
+          <div class="topbar__greeting-date" id="todayDate">Lunedì 29 giugno 2026</div>
+        </div>
+
+        <div class="topbar__actions">
+          <button class="icon-btn" id="notifBtn" aria-label="Notifiche" aria-haspopup="true" aria-expanded="false">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="icon-btn__dot" id="notifDot"></span>
+          </button>
+          <div class="avatar" id="userAvatar">SB</div>
+        </div>
+      </header>
+
+      <main class="content">
+
+        <!-- =================================================================
+             OVERVIEW
+        ================================================================== -->
+        <section class="page-section page-section--active" id="section-overview" aria-labelledby="overviewTitle">
+          <div class="section-head">
+            <div>
+              <h1 class="section-head__title" id="overviewTitle">Dashboard</h1>
+              <p class="section-head__subtitle">Panoramica della tua attività di nutrizionista.</p>
+            </div>
+            <button class="btn btn--primary btn--sm" data-goto="piani-nuovo" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Nuovo piano
+            </button>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card kpi-card--red">
+              <div class="kpi-card__label">Clienti attivi</div>
+              <div class="kpi-card__value">8</div>
+              <div class="kpi-card__sub">+1 questo mese</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-card__label">Piani creati</div>
+              <div class="kpi-card__value">14</div>
+              <div class="kpi-card__sub">3 in bozza</div>
+            </div>
+            <div class="kpi-card kpi-card--green">
+              <div class="kpi-card__label">Aderenza media</div>
+              <div class="kpi-card__value">74%</div>
+              <div class="kpi-card__sub">target 80%</div>
+            </div>
+            <div class="kpi-card kpi-card--amber">
+              <div class="kpi-card__label">Consigli inviati</div>
+              <div class="kpi-card__value">31</div>
+              <div class="kpi-card__sub">questo mese</div>
+            </div>
+          </div>
+
+          <div class="two-col-grid">
+            <!-- Clienti con aderenza in calo -->
+            <article class="card">
+              <div class="card__header card__header--simple">
+                <h2 class="card__title">Aderenza da monitorare</h2>
+                <span class="badge badge--amber">2 sotto soglia</span>
+              </div>
+              <ul class="watch-list" role="list">
+                <li class="watch-row">
+                  <div class="avatar avatar--sm">LB</div>
+                  <div class="watch-row__info">
+                    <span class="watch-row__name">Laura Bianchi</span>
+                    <span class="watch-row__meta">Piano Deficit 1600 kcal — aderenza in calo</span>
+                  </div>
+                  <div class="watch-row__bar"><div class="progress-bar"><div class="progress-bar__fill progress-bar__fill--amber" style="width: 62%"></div></div><span>62%</span></div>
+                  <button class="btn btn--secondary btn--xs" data-open-client="laura-bianchi" type="button">Scheda</button>
+                </li>
+                <li class="watch-row">
+                  <div class="avatar avatar--sm">FT</div>
+                  <div class="watch-row__info">
+                    <span class="watch-row__name">Federico Tani</span>
+                    <span class="watch-row__meta">Nessun pasto registrato negli ultimi 4 giorni</span>
+                  </div>
+                  <div class="watch-row__bar"><div class="progress-bar"><div class="progress-bar__fill progress-bar__fill--red" style="width: 28%"></div></div><span>28%</span></div>
+                  <button class="btn btn--secondary btn--xs" data-open-client="federico-tani" type="button">Scheda</button>
+                </li>
+              </ul>
+            </article>
+
+            <!-- Attività recente -->
+            <article class="card">
+              <div class="card__header card__header--simple">
+                <h2 class="card__title">Attività recente</h2>
+              </div>
+              <ul class="notif-list" role="list">
+                <li class="notif">
+                  <span class="notif__icon notif__icon--green" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c-3.87 0-7-3.13-7-7 0-3.53 2.61-6.44 6-6.93V5c0-.55.45-1 1-1s1 .45 1 1v3.07c3.39.49 6 3.4 6 6.93 0 3.87-3.13 7-7 7z"/></svg>
+                  </span>
+                  <span class="notif__body">
+                    <span class="notif__title">Mario Rossi ha registrato tutti i pasti di oggi</span>
+                    <span class="notif__sub">1 ora fa</span>
+                  </span>
+                </li>
+                <li class="notif">
+                  <span class="notif__icon notif__icon--blue" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                  </span>
+                  <span class="notif__body">
+                    <span class="notif__title">Nuovo feedback da Giuseppe Verdi — 5 stelle</span>
+                    <span class="notif__sub">4 ore fa</span>
+                  </span>
+                </li>
+                <li class="notif">
+                  <span class="notif__icon notif__icon--red" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                  </span>
+                  <span class="notif__body">
+                    <span class="notif__title">Federico Tani non registra pasti da 4 giorni</span>
+                    <span class="notif__sub">ieri</span>
+                  </span>
+                </li>
+              </ul>
+            </article>
+          </div>
+
+          <!-- Piani attivi -->
+          <article class="card" style="margin-top: var(--space-md)">
+            <div class="card__header card__header--simple">
+              <h2 class="card__title">I tuoi piani</h2>
+              <button class="btn btn--secondary btn--sm" data-goto="piani" type="button">Vedi tutti</button>
+            </div>
+            <div class="program-grid">
+              <div class="program-card">
+                <div class="program-card__head">
+                  <span class="program-card__name">Piano Massa 3500kcal</span>
+                  <span class="badge badge--green">5 clienti</span>
+                </div>
+                <span class="program-card__meta">Surplus calorico · 35/35/30</span>
+              </div>
+              <div class="program-card">
+                <div class="program-card__head">
+                  <span class="program-card__name">Deficit 1600kcal</span>
+                  <span class="badge badge--amber">2 clienti</span>
+                </div>
+                <span class="program-card__meta">Dimagrimento · 40/30/30</span>
+              </div>
+              <div class="program-card program-card--draft">
+                <div class="program-card__head">
+                  <span class="program-card__name">Mantenimento Vegano</span>
+                  <span class="badge badge--blue">Bozza</span>
+                </div>
+                <span class="program-card__meta">Plant-based · non pubblicato</span>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- =================================================================
+             SEZIONE: CLIENTI
+        ================================================================== -->
+        <section class="page-section" id="section-clienti" aria-labelledby="clientiTitle" hidden>
+          <div class="section-head">
+            <div>
+              <h1 class="section-head__title" id="clientiTitle">I miei clienti</h1>
+              <p class="section-head__subtitle">Gestisci i clienti assegnati e monitora l'aderenza ai piani.</p>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="search-wrap">
+              <svg class="search-wrap__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input class="search-input" type="search" id="clientSearch" placeholder="Cerca per nome o email…" aria-label="Cerca cliente" />
+            </div>
+            <select class="select" id="filterStato" aria-label="Filtra per stato">
+              <option value="">Tutti gli stati</option>
+              <option value="ottimo">Aderenza ottima</option>
+              <option value="attenzione">Da monitorare</option>
+              <option value="senza-piano">Senza piano</option>
+            </select>
+          </div>
+
+          <article class="card card--flush">
+            <div class="table-wrap">
+              <table class="data-table" id="clientsTable">
+                <thead>
+                  <tr>
+                    <th>Cliente</th>
+                    <th>Piano attivo</th>
+                    <th>Kcal target</th>
+                    <th>Aderenza</th>
+                    <th>Ultimo pasto reg.</th>
+                    <th>Stato</th>
+                    <th class="data-table__actions-col"></th>
+                  </tr>
+                </thead>
+                <tbody id="clientsTableBody">
+                  <tr data-client-id="mario-rossi" data-stato="ottimo" data-nome="mario rossi">
+                    <td>
+                      <div class="cell-user">
+                        <div class="avatar avatar--sm">MR</div>
+                        <div><span class="cell-user__name">Mario Rossi</span><span class="cell-user__email">mario.rossi@esempio.it</span></div>
+                      </div>
+                    </td>
+                    <td>Piano Massa</td>
+                    <td>3500 kcal</td>
+                    <td><div class="cell-progress"><div class="progress-bar progress-bar--sm"><div class="progress-bar__fill progress-bar__fill--green" style="width: 88%"></div></div><span>88%</span></div></td>
+                    <td class="text-muted">Oggi</td>
+                    <td><span class="badge badge--green"><span class="badge__dot"></span>Ottimo</span></td>
+                    <td><button class="btn btn--secondary btn--xs" data-open-client="mario-rossi" type="button">Scheda</button></td>
+                  </tr>
+                  <tr data-client-id="laura-bianchi" data-stato="attenzione" data-nome="laura bianchi">
+                    <td>
+                      <div class="cell-user">
+                        <div class="avatar avatar--sm">LB</div>
+                        <div><span class="cell-user__name">Laura Bianchi</span><span class="cell-user__email">laura.bianchi@esempio.it</span></div>
+                      </div>
+                    </td>
+                    <td>Deficit 1600</td>
+                    <td>1600 kcal</td>
+                    <td><div class="cell-progress"><div class="progress-bar progress-bar--sm"><div class="progress-bar__fill progress-bar__fill--amber" style="width: 62%"></div></div><span>62%</span></div></td>
+                    <td class="text-muted">Ieri</td>
+                    <td><span class="badge badge--amber"><span class="badge__dot"></span>Bassa ader.</span></td>
+                    <td><button class="btn btn--secondary btn--xs" data-open-client="laura-bianchi" type="button">Scheda</button></td>
+                  </tr>
+                  <tr data-client-id="giuseppe-verdi" data-stato="ottimo" data-nome="giuseppe verdi">
+                    <td>
+                      <div class="cell-user">
+                        <div class="avatar avatar--sm">GV</div>
+                        <div><span class="cell-user__name">Giuseppe Verdi</span><span class="cell-user__email">g.verdi@esempio.it</span></div>
+                      </div>
+                    </td>
+                    <td>Mantenimento</td>
+                    <td>2700 kcal</td>
+                    <td><div class="cell-progress"><div class="progress-bar progress-bar--sm"><div class="progress-bar__fill progress-bar__fill--green" style="width: 91%"></div></div><span>91%</span></div></td>
+                    <td class="text-muted">Oggi</td>
+                    <td><span class="badge badge--green"><span class="badge__dot"></span>Ottimo</span></td>
+                    <td><button class="btn btn--secondary btn--xs" data-open-client="giuseppe-verdi" type="button">Scheda</button></td>
+                  </tr>
+                  <tr data-client-id="federico-tani" data-stato="attenzione" data-nome="federico tani">
+                    <td>
+                      <div class="cell-user">
+                        <div class="avatar avatar--sm">FT</div>
+                        <div><span class="cell-user__name">Federico Tani</span><span class="cell-user__email">f.tani@esempio.it</span></div>
+                      </div>
+                    </td>
+                    <td>Piano Massa</td>
+                    <td>3200 kcal</td>
+                    <td><div class="cell-progress"><div class="progress-bar progress-bar--sm"><div class="progress-bar__fill progress-bar__fill--red" style="width: 28%"></div></div><span>28%</span></div></td>
+                    <td class="text-muted">4 giorni fa</td>
+                    <td><span class="badge badge--red-soft"><span class="badge__dot"></span>Inattivo</span></td>
+                    <td><button class="btn btn--secondary btn--xs" data-open-client="federico-tani" type="button">Scheda</button></td>
+                  </tr>
+                  <tr data-client-id="chiara-russo" data-stato="senza-piano" data-nome="chiara russo">
+                    <td>
+                      <div class="cell-user">
+                        <div class="avatar avatar--sm">CR</div>
+                        <div><span class="cell-user__name">Chiara Russo</span><span class="cell-user__email">chiara.russo@esempio.it</span></div>
+                      </div>
+                    </td>
+                    <td class="text-muted">Nessun piano</td>
+                    <td>—</td>
+                    <td>—</td>
+                    <td class="text-muted">—</td>
+                    <td><span class="badge badge--gray">Da assegnare</span></td>
+                    <td><button class="btn btn--primary btn--xs" data-assign-client="chiara-russo" type="button">Assegna</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="empty-state" id="noResultsRow" hidden>Nessun cliente corrisponde alla ricerca.</p>
+          </article>
+        </section>
+
+        <!-- =================================================================
+             SEZIONE: SCHEDA CLIENTE (dettaglio + monitoraggio adesione)
+        ================================================================== -->
+        <section class="page-section" id="section-scheda-cliente" aria-labelledby="schedaClienteTitle" hidden>
+          <button class="back-link" id="backToClienti" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            Torna ai clienti
+          </button>
+
+          <div class="section-head">
+            <div class="client-header">
+              <div class="avatar avatar--lg" id="clientDetailAvatar">MR</div>
+              <div>
+                <h1 class="section-head__title" id="schedaClienteTitle">Mario Rossi</h1>
+                <p class="section-head__subtitle" id="clientDetailEmail">mario.rossi@esempio.it · Piano Massa 3500 kcal</p>
+              </div>
+            </div>
+            <div class="client-header__actions">
+              <button class="btn btn--secondary btn--sm" id="sendAdviceBtn" type="button">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                Invia consiglio
+              </button>
+              <button class="btn btn--primary btn--sm" id="assignPlanBtn" type="button">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Assegna piano
+              </button>
+            </div>
+          </div>
+
+          <div class="kpi-grid kpi-grid--4">
+            <div class="kpi-card kpi-card--green">
+              <div class="kpi-card__label">Aderenza generale</div>
+              <div class="kpi-card__value">88%</div>
+              <div class="kpi-card__sub kpi-card__sub--positive">+4% questo mese</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-card__label">Pasti registrati</div>
+              <div class="kpi-card__value">112</div>
+              <div class="kpi-card__sub">su 16 settimane</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-card__label">Kcal medie/giorno</div>
+              <div class="kpi-card__value">3420</div>
+              <div class="kpi-card__sub">target 3500</div>
+            </div>
+            <div class="kpi-card kpi-card--amber">
+              <div class="kpi-card__label">Ultimo feedback</div>
+              <div class="kpi-card__value">5<span class="kpi-card__unit">/5</span></div>
+              <div class="kpi-card__sub">★★★★★</div>
+            </div>
+          </div>
+
+          <div class="tabs" role="tablist" aria-label="Vista scheda cliente">
+            <button class="tab tab--active" role="tab" aria-selected="true" data-tab="adesione-cliente" type="button">Adesione</button>
+            <button class="tab" role="tab" aria-selected="false" data-tab="piano-cliente" type="button">Piano assegnato</button>
+            <button class="tab" role="tab" aria-selected="false" data-tab="note-cliente" type="button">Note e dati</button>
+          </div>
+
+          <!-- Tab: monitoraggio adesione -->
+          <div class="tab-panel tab-panel--active" id="tab-adesione-cliente" role="tabpanel">
+            <div class="two-col-grid">
+              <article class="card">
+                <div class="card__header card__header--simple">
+                  <h2 class="card__title">Aderenza ultimi 14 giorni</h2>
+                </div>
+                <div class="bar-chart" role="img" aria-label="Grafico aderenza piano alimentare ultimi 14 giorni, media 88%">
+                  <div class="bar-chart__bar" style="--h: 90%; --c: var(--color-green)"></div>
+                  <div class="bar-chart__bar" style="--h: 100%; --c: var(--color-green)"></div>
+                  <div class="bar-chart__bar" style="--h: 60%; --c: var(--color-amber)"></div>
+                  <div class="bar-chart__bar" style="--h: 10%; --c: var(--color-card-2)"></div>
+                  <div class="bar-chart__bar" style="--h: 85%; --c: var(--color-green)"></div>
+                  <div class="bar-chart__bar" style="--h: 95%; --c: var(--color-green)"></div>
+                  <div class="bar-chart__bar" style="--h: 50%; --c: var(--color-amber)"></div>
+                  <div class="bar-chart__bar" style="--h: 100%; --c: var(--color-green)"></div>
+                  <div class="bar-chart__bar" style="--h: 88%; --c: var(--color-green)"></div>
+                  <div class="bar-chart__bar" style="--h: 92%; --c: var(--color-green)"></div>
+                  <div class="bar-chart__bar" style="--h: 20%; --c: var(--color-red)"></div>
+                  <div class="bar-chart__bar" style="--h: 100%; --c: var(--color-green)"></div>
+                  <div class="bar-chart__bar" style="--h: 75%; --c: var(--color-green)"></div>
+                  <div class="bar-chart__bar" style="--h: 90%; --c: var(--color-green)"></div>
+                </div>
+                <p class="bar-chart__caption">Aderenza media: <strong class="text-green">88%</strong></p>
+              </article>
+
+              <article class="card">
+                <div class="card__header card__header--simple">
+                  <h2 class="card__title">Macro medi vs target</h2>
+                </div>
+                <ul class="macro-compare" role="list">
+                  <li>
+                    <div class="macro-compare__head"><span>Proteine</span><span>312g / 306g target</span></div>
+                    <div class="progress-bar"><div class="progress-bar__fill progress-bar__fill--green" style="width: 100%"></div></div>
+                  </li>
+                  <li>
+                    <div class="macro-compare__head"><span>Carboidrati</span><span>290g / 306g target</span></div>
+                    <div class="progress-bar"><div class="progress-bar__fill progress-bar__fill--amber" style="width: 95%"></div></div>
+                  </li>
+                  <li>
+                    <div class="macro-compare__head"><span>Grassi</span><span>108g / 117g target</span></div>
+                    <div class="progress-bar"><div class="progress-bar__fill progress-bar__fill--green" style="width: 92%"></div></div>
+                  </li>
+                </ul>
+              </article>
+            </div>
+
+            <article class="card" style="margin-top: var(--space-md)">
+              <div class="card__header card__header--simple">
+                <h2 class="card__title">Registro pasti recenti</h2>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead><tr><th>Data</th><th>Pasto</th><th>Kcal</th><th>Aderenza</th></tr></thead>
+                  <tbody>
+                    <tr><td>28 giu 2026</td><td>Colazione, Pranzo, Cena</td><td>3480</td><td><span class="badge badge--green">Completo</span></td></tr>
+                    <tr><td>27 giu 2026</td><td>Colazione, Pranzo, Spuntino, Cena</td><td>3510</td><td><span class="badge badge--green">Completo</span></td></tr>
+                    <tr><td>26 giu 2026</td><td>Pranzo, Cena</td><td>2100</td><td><span class="badge badge--amber">Parziale</span></td></tr>
+                    <tr><td>25 giu 2026</td><td>—</td><td>—</td><td><span class="badge badge--gray">Non registrato</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+
+          <!-- Tab: piano assegnato -->
+          <div class="tab-panel" id="tab-piano-cliente" role="tabpanel" hidden>
+            <article class="card card--accent">
+              <div class="card__accent-bar"></div>
+              <div class="card__header">
+                <div>
+                  <h2 class="card__title">Piano Massa — 3500 kcal</h2>
+                  <p class="card__meta">Assegnato il 15 giugno 2026 · 4 pasti/giorno</p>
+                </div>
+                <span class="badge badge--green"><span class="badge__dot"></span>Attivo</span>
+              </div>
+
+              <div class="macro-row">
+                <div class="donut" aria-hidden="true">
+                  <svg viewBox="0 0 56 56" width="64" height="64">
+                    <circle cx="28" cy="28" r="22" fill="none" stroke="var(--color-card-2)" stroke-width="9"/>
+                    <circle cx="28" cy="28" r="22" fill="none" stroke="var(--color-red)" stroke-width="9" stroke-dasharray="48 90" stroke-dashoffset="0" transform="rotate(-90 28 28)"/>
+                    <circle cx="28" cy="28" r="22" fill="none" stroke="var(--color-amber)" stroke-width="9" stroke-dasharray="41.5 96.5" stroke-dashoffset="-48" transform="rotate(-90 28 28)"/>
+                    <circle cx="28" cy="28" r="22" fill="none" stroke="var(--color-blue)" stroke-width="9" stroke-dasharray="48 90" stroke-dashoffset="-89.5" transform="rotate(-90 28 28)"/>
+                  </svg>
+                </div>
+                <ul class="macro-legend" role="list">
+                  <li><span class="macro-legend__dot" style="background: var(--color-red)"></span>Proteine 35% — 306g</li>
+                  <li><span class="macro-legend__dot" style="background: var(--color-blue)"></span>Carboidrati 35% — 306g</li>
+                  <li><span class="macro-legend__dot" style="background: var(--color-amber)"></span>Grassi 30% — 117g</li>
+                </ul>
+              </div>
+            </article>
+
+            <article class="card" style="margin-top: var(--space-md)">
+              <h2 class="card__title" style="margin-bottom: var(--space-md)">Pasti del piano</h2>
+              <div class="meal-list" id="mealList">
+                <details class="meal" open>
+                  <summary class="meal__head">
+                    <span class="meal__name">Colazione</span>
+                    <span class="meal__kcal">720 kcal</span>
+                  </summary>
+                  <ul class="meal__foods" role="list">
+                    <li><span>Avena</span><span>80g</span></li>
+                    <li><span>Albume d'uovo</span><span>200g</span></li>
+                    <li><span>Banana</span><span>1 media</span></li>
+                  </ul>
+                </details>
+                <details class="meal">
+                  <summary class="meal__head">
+                    <span class="meal__name">Pranzo</span>
+                    <span class="meal__kcal">980 kcal</span>
+                  </summary>
+                  <ul class="meal__foods" role="list">
+                    <li><span>Petto di pollo</span><span>250g</span></li>
+                    <li><span>Riso integrale (secco)</span><span>120g</span></li>
+                    <li><span>Olio EVO</span><span>15g</span></li>
+                  </ul>
+                </details>
+                <details class="meal">
+                  <summary class="meal__head">
+                    <span class="meal__name">Spuntino</span>
+                    <span class="meal__kcal">320 kcal</span>
+                  </summary>
+                  <ul class="meal__foods" role="list">
+                    <li><span>Yogurt greco</span><span>200g</span></li>
+                    <li><span>Mandorle</span><span>20g</span></li>
+                  </ul>
+                </details>
+                <details class="meal">
+                  <summary class="meal__head">
+                    <span class="meal__name">Cena</span>
+                    <span class="meal__kcal">880 kcal</span>
+                  </summary>
+                  <ul class="meal__foods" role="list">
+                    <li><span>Salmone</span><span>200g</span></li>
+                    <li><span>Patate dolci</span><span>250g</span></li>
+                    <li><span>Verdure miste</span><span>150g</span></li>
+                  </ul>
+                </details>
+              </div>
+              <div class="card__actions" style="margin-top: var(--space-md)">
+                <button class="btn btn--secondary btn--sm" type="button">Modifica piano</button>
+                <button class="btn btn--primary btn--sm" type="button">Cambia piano</button>
+              </div>
+            </article>
+          </div>
+
+          <!-- Tab: note e dati -->
+          <div class="tab-panel" id="tab-note-cliente" role="tabpanel" hidden>
+            <article class="card">
+              <h2 class="card__title" style="margin-bottom: var(--space-sm)">Note mediche</h2>
+              <p class="card__text">Nessuna intolleranza dichiarata. Preferenza per pasti ad alto contenuto proteico in fase di bulk.</p>
+            </article>
+            <article class="card" style="margin-top: var(--space-md)">
+              <h2 class="card__title" style="margin-bottom: var(--space-sm)">Note del nutrizionista</h2>
+              <textarea class="textarea" rows="4" placeholder="Aggiungi note private sul cliente...">Ottima costanza nella registrazione pasti. Possiamo valutare un piccolo incremento calorico la prossima revisione.</textarea>
+              <button class="btn btn--primary btn--sm" style="margin-top: var(--space-sm)" type="button">Salva nota</button>
+            </article>
+          </div>
+        </section>
+
+        <!-- =================================================================
+             SEZIONE: PIANI ALIMENTARI
+        ================================================================== -->
+        <section class="page-section" id="section-piani" aria-labelledby="pianiTitle" hidden>
+          <div class="section-head">
+            <div>
+              <h1 class="section-head__title" id="pianiTitle">Piani alimentari</h1>
+              <p class="section-head__subtitle">Crea, modifica e assegna piani nutrizionali ai tuoi clienti.</p>
+            </div>
+            <button class="btn btn--primary btn--sm" id="newPlanBtn" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Nuovo piano
+            </button>
+          </div>
+
+          <div class="program-grid program-grid--wide">
+            <article class="card program-detail-card">
+              <div class="card__header card__header--simple">
+                <h2 class="card__title">Piano Massa 3500kcal</h2>
+                <span class="badge badge--green">5 clienti</span>
+              </div>
+              <p class="card__meta" style="margin-bottom: var(--space-sm)">Surplus calorico · 35/35/30 · 4 pasti/giorno</p>
+              <div class="assigned-avatars" aria-label="Clienti assegnati">
+                <div class="avatar avatar--xs">MR</div>
+                <div class="avatar avatar--xs">GV</div>
+                <div class="avatar avatar--xs avatar--more">+3</div>
+              </div>
+              <div class="card__actions">
+                <button class="btn btn--secondary btn--xs" type="button">Modifica</button>
+                <button class="btn btn--primary btn--xs" data-assign-program="massa-3500" type="button">Assegna</button>
+              </div>
+            </article>
+
+            <article class="card program-detail-card">
+              <div class="card__header card__header--simple">
+                <h2 class="card__title">Deficit 1600kcal</h2>
+                <span class="badge badge--amber">2 clienti</span>
+              </div>
+              <p class="card__meta" style="margin-bottom: var(--space-sm)">Dimagrimento · 40/30/30 · 3 pasti/giorno</p>
+              <div class="assigned-avatars" aria-label="Clienti assegnati">
+                <div class="avatar avatar--xs">LB</div>
+                <div class="avatar avatar--xs avatar--more">+1</div>
+              </div>
+              <div class="card__actions">
+                <button class="btn btn--secondary btn--xs" type="button">Modifica</button>
+                <button class="btn btn--primary btn--xs" data-assign-program="deficit-1600" type="button">Assegna</button>
+              </div>
+            </article>
+
+            <article class="card program-detail-card program-detail-card--draft">
+              <div class="card__header card__header--simple">
+                <h2 class="card__title">Mantenimento Vegano</h2>
+                <span class="badge badge--blue">Bozza</span>
+              </div>
+              <p class="card__meta" style="margin-bottom: var(--space-sm)">Plant-based · non pubblicato</p>
+              <div class="card__actions">
+                <button class="btn btn--secondary btn--xs" type="button">Continua modifica</button>
+                <button class="btn btn--primary btn--xs" type="button">Pubblica</button>
+              </div>
+            </article>
+          </div>
+
+          <!-- Wizard creazione piano (collassato di default) -->
+          <article class="card" id="planWizardCard" style="margin-top: var(--space-lg)" hidden>
+            <div class="card__header card__header--simple">
+              <h2 class="card__title">Nuovo piano alimentare</h2>
+              <button class="modal__close" id="closeWizard" type="button" aria-label="Chiudi wizard">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+
+            <div class="wizard-steps" aria-label="Avanzamento creazione piano">
+              <span class="wizard-step wizard-step--active">1. Info</span>
+              <span class="wizard-step">2. Pasti e alimenti</span>
+              <span class="wizard-step">3. Anteprima</span>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label class="field__label" for="planName">Nome piano</label>
+                <input class="field__input-plain" type="text" id="planName" placeholder="Es. Piano Definizione Estate" />
+              </div>
+              <div class="field">
+                <label class="field__label" for="planKcal">Kcal target</label>
+                <input class="field__input-plain" type="number" id="planKcal" placeholder="2200" min="800" max="6000" />
+              </div>
+            </div>
+
+            <div class="field-row" style="margin-top: var(--space-md)">
+              <div class="field">
+                <label class="field__label" for="planProtein">Proteine %</label>
+                <input class="field__input-plain" type="number" id="planProtein" value="30" min="0" max="100" />
+              </div>
+              <div class="field">
+                <label class="field__label" for="planCarbs">Carboidrati %</label>
+                <input class="field__input-plain" type="number" id="planCarbs" value="40" min="0" max="100" />
+              </div>
+              <div class="field">
+                <label class="field__label" for="planFat">Grassi %</label>
+                <input class="field__input-plain" type="number" id="planFat" value="30" min="0" max="100" />
+              </div>
+            </div>
+            <p class="field__hint" id="macroSumHint" style="margin-top: 6px">Somma percentuali: 100%</p>
+
+            <div class="card__actions" style="margin-top: var(--space-lg)">
+              <button class="btn btn--secondary btn--sm" id="cancelWizard" type="button">Annulla</button>
+              <button class="btn btn--primary btn--sm" id="continueWizard" type="button">Continua: pasti e alimenti</button>
+            </div>
+          </article>
+        </section>
+
+        <!-- =================================================================
+             SEZIONE: CONSIGLI
+        ================================================================== -->
+        <section class="page-section" id="section-consigli" aria-labelledby="consigliTitle" hidden>
+          <div class="section-head">
+            <div>
+              <h1 class="section-head__title" id="consigliTitle">Consigli</h1>
+              <p class="section-head__subtitle">Invia e monitora i consigli personalizzati ai tuoi clienti.</p>
+            </div>
+          </div>
+
+          <div class="two-col-grid">
+            <article class="card">
+              <h2 class="card__title" style="margin-bottom: var(--space-md)">Invia un nuovo consiglio</h2>
+              <form class="advice-form" id="adviceForm">
+                <div class="field">
+                  <label class="field__label" for="adviceClient">Cliente</label>
+                  <select class="select" id="adviceClient" style="width: 100%">
+                    <option value="mario-rossi">Mario Rossi</option>
+                    <option value="laura-bianchi">Laura Bianchi</option>
+                    <option value="giuseppe-verdi">Giuseppe Verdi</option>
+                    <option value="federico-tani">Federico Tani</option>
+                  </select>
+                </div>
+                <div class="field" style="margin-top: var(--space-md)">
+                  <label class="field__label" for="adviceCategory">Categoria</label>
+                  <select class="select" id="adviceCategory" style="width: 100%">
+                    <option value="nutrizione">Nutrizione</option>
+                    <option value="idratazione">Idratazione</option>
+                    <option value="integratori">Integratori</option>
+                    <option value="comportamentale">Comportamentale</option>
+                  </select>
+                </div>
+                <div class="field" style="margin-top: var(--space-md)">
+                  <label class="field__label" for="adviceText">Testo del consiglio</label>
+                  <textarea class="textarea" id="adviceText" rows="4" maxlength="500" placeholder="Scrivi un consiglio personalizzato..."></textarea>
+                  <div class="textarea-counter"><span id="adviceCharCount">0</span>/500</div>
+                </div>
+                <button class="btn btn--primary" type="submit" id="sendAdviceFormBtn">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                  Invia consiglio
+                </button>
+              </form>
+            </article>
+
+            <article class="card">
+              <div class="card__header card__header--simple">
+                <h2 class="card__title">Storico consigli inviati</h2>
+              </div>
+              <ul class="advice-list" role="list">
+                <li class="advice">
+                  <div class="advice__head">
+                    <span class="badge badge--blue-soft">→ Mario Rossi · Nutrizione</span>
+                    <span class="advice__date">Oggi</span>
+                  </div>
+                  <p class="advice__text">Aumenta l'apporto di proteine post-allenamento. Punta a 40g entro 30 minuti dalla sessione.</p>
+                  <span class="advice__read">Letto</span>
+                </li>
+                <li class="advice">
+                  <div class="advice__head">
+                    <span class="badge badge--gray">→ Laura Bianchi · Idratazione</span>
+                    <span class="advice__date">Ieri</span>
+                  </div>
+                  <p class="advice__text">Ottimo lavoro questa settimana. Ricorda di bere almeno 2,5 litri di acqua al giorno.</p>
+                  <span class="advice__read advice__read--unread">Non letto</span>
+                </li>
+                <li class="advice">
+                  <div class="advice__head">
+                    <span class="badge badge--blue-soft">→ Giuseppe Verdi · Integratori</span>
+                    <span class="advice__date">3 giorni fa</span>
+                  </div>
+                  <p class="advice__text">Valuta l'integrazione di creatina monoidrato, 5g al giorno, per supportare la fase di forza.</p>
+                  <span class="advice__read">Letto</span>
+                </li>
+              </ul>
+            </article>
+          </div>
+        </section>
+
+        <!-- =================================================================
+             MODAL: ASSEGNA PIANO
+        ================================================================== -->
+        <div class="modal-backdrop" id="assignModal" hidden>
+          <div class="modal" role="dialog" aria-modal="true" aria-labelledby="assignModalTitle">
+            <div class="modal__header">
+              <h2 class="modal__title" id="assignModalTitle">Assegna piano alimentare</h2>
+              <button class="modal__close" id="closeAssignModal" type="button" aria-label="Chiudi finestra">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+
+            <div class="modal__body">
+              <div class="alert alert--warning" id="assignWarning" hidden>
+                <svg class="alert__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                <span id="assignWarningText">Questo cliente ha già un piano attivo. Assegnandone uno nuovo, quello corrente verrà chiuso.</span>
+              </div>
+
+              <div class="field">
+                <label class="field__label" for="assignClientSelect">Cliente</label>
+                <select class="select" id="assignClientSelect" style="width: 100%">
+                  <option value="mario-rossi">Mario Rossi</option>
+                  <option value="laura-bianchi">Laura Bianchi</option>
+                  <option value="giuseppe-verdi">Giuseppe Verdi</option>
+                  <option value="federico-tani">Federico Tani</option>
+                  <option value="chiara-russo" selected>Chiara Russo</option>
+                </select>
+              </div>
+
+              <div class="field" style="margin-top: var(--space-md)">
+                <label class="field__label" for="assignPlanSelect">Piano alimentare</label>
+                <select class="select" id="assignPlanSelect" style="width: 100%">
+                  <option value="massa-3500">Piano Massa 3500kcal — 35/35/30</option>
+                  <option value="deficit-1600">Deficit 1600kcal — 40/30/30</option>
+                </select>
+              </div>
+
+              <div class="field" style="margin-top: var(--space-md)">
+                <label class="field__label" for="assignStartDate">Data di inizio</label>
+                <input class="field__input-plain" type="date" id="assignStartDate" />
+              </div>
+            </div>
+
+            <div class="modal__footer">
+              <button class="btn btn--secondary" id="cancelAssign" type="button">Annulla</button>
+              <button class="btn btn--primary" id="confirmAssign" type="button">Conferma assegnazione</button>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="dashboard-nutrizionista.js" defer></script>
+</body>
+</html>

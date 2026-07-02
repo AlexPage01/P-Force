@@ -1,0 +1,19 @@
+# Cartelle di build
+build/
+
+# Qt Creator
+.qtcreator/
+*.pro.user
+
+# VS Code
+.vscode/
+
+# File compilati
+*.exe
+*.dll
+*.obj
+*.o
+*.pdb
+
+# Log
+*.log

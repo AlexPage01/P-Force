@@ -1,0 +1,5 @@
+if(EXISTS "C:/Users/Alessandro/Desktop/P-Force_5/P-Force/build/pforce_tests[1]_tests.cmake")
+  include("C:/Users/Alessandro/Desktop/P-Force_5/P-Force/build/pforce_tests[1]_tests.cmake")
+else()
+  add_test(pforce_tests_NOT_BUILT pforce_tests_NOT_BUILT)
+endif()

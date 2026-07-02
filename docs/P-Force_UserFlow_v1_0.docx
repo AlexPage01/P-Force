@@ -1,0 +1,362 @@
+**P-FORCE  **— User Flow & Navigation Map  v1.0
+
+**P-FORCE**
+
+Digital Gym Platform
+
+**USER FLOW ****&**** NAVIGATION MAP**
+
+Flussi di navigazione · Schermate · Dati · Operazioni per ruolo
+
+**Ruoli: Cliente · Trainer · Nutrizionista · Admin**
+
+Progetto Universitario  •  Anno Accademico 2024/2025
+
+# **0.  Struttura del Documento**
+
+Questo documento descrive tutti i flussi utente (User Flow) del sistema P-Force, organizzati per ruolo. Per ogni ruolo sono definiti: il punto d'ingresso, la mappa di navigazione completa (sidebar + routing), i flussi operativi dettagliati con diagrammi testuali, i wireframe delle schermate principali e la tabella completa dei dati visualizzabili e modificabili.
+
+**Convenzioni diagrammi:  **[ ] = pulsante / azione interattiva  ·  ▾ = dropdown  ·  ○ = radio button  ·  → = redirect  ·  ✓ = conferma  ·  ✗ = annulla/errore  ·  ● = stato attivo  ·  ⚠ = guardrail
+
+| **Ruolo** | **Schermata iniziale** | **Operazioni principali** | **Dati propri** | **Dati altri utenti** |
+| --- | --- | --- | --- | --- |
+| **Cliente** | Dashboard personale | Avvia sessione, inserisce progressi, legge piano, lascia feedback | Tutto il proprio | Programmi pubblici, piani assegnati |
+| **Trainer** | Dashboard clienti/prog. | Crea programmi, gestisce esercizi, assegna, monitora clienti | Programmi, esercizi | Progressi e sessioni dei propri clienti |
+| **Nutrizionista** | Dashboard clienti/piani | Crea piani, invia consigli, assegna piani, monitora aderenza | Piani, alimenti | Piano e aderenza dei propri clienti |
+| **Admin** | Dashboard KPI globali | Gestisce utenti, cambia ruoli, disabilita account, vede log (OOS v1.0) | Dati sistema | Tutto in sola lettura |
+
+# **1.  Flusso Comune — Login e Registrazione**
+
+Questo flusso è condiviso da tutti i ruoli. È il punto d'ingresso obbligatorio del sistema. L'utente non può accedere ad alcuna schermata senza una sessione attiva.
+
+| ┌───────────────────────────────────────────────────────────────────────────┐   │                     SCHERMATA INIZIALE — SPLASH / LOGIN                   │   └──────────────────────────┬────────────────────────────────────────────────┘                              │               ┌──────────────▼──────────────┐               │   Hai già un account?        │               └───┬─────────────────────┬───┘                   │ SÌ                  │ NO         ┌─────────▼──────────┐  ┌───────▼────────────────┐         │   FORM LOGIN        │  │   FORM REGISTRAZIONE    │         │  ─────────────────  │  │  ─────────────────────  │         │  Email              │  │  Nome / Cognome         │         │  Password           │  │  Email                  │         │  [Accedi]           │  │  Password (×2)          │         │  [Password?]        │  │  Ruolo ▾                │         └─────────┬──────────┘  │  [Registrati]           │                   │             └──────────┬───────────────┘         ┌─────────▼──────────────────────▼──────────┐         │              VALIDAZIONE SISTEMA            │         │  Email unica?  Hash password?  Ruolo OK?   │         └─────┬─────────────────────────────────┬────┘               │ OK                              │ ERRORE    ┌──────────▼───────────────┐      ┌──────────▼──────────────┐    │  SESSIONE APERTA          │      │  MESSAGGIO ERRORE        │    │  → redirect dashboard    │      │  → torna al form        │    │    in base al ruolo      │      │                          │    └──────────────────────────┘      └──────────────────────────┘   RUOLO         REDIRECT DESTINAZIONE   ─────────────────────────────────────────────────────────   cliente      →  /dashboard/cliente   (programmi, progressi)   trainer      →  /dashboard/trainer   (clienti, programmi)   nutrizionista→  /dashboard/nutriz.   (clienti, piani)   admin        →  /dashboard/admin     (utenti, stats globali) |
+| --- |
+
+**Sicurezza:  **Le credenziali viaggiano al layer Controller, che confronta l'email (lookup O(log n) su idx_utenti_email) con l'hash SHA-256+salt. In caso di 5 tentativi falliti consecutivi, l'account viene bloccato per 15 minuti (loggato in sistema). La sessione scade dopo 30 minuti di inattività.
+
+| Schermata Login → [Password dimenticata?]          │          ▼   ┌────────────────────────────────────────────────────────┐   │  FORM RECUPERO ACCOUNT                               │   │  Inserisci la tua email: [_______________________]   │   │  [✓ Richiedi reset]                                  │   └────────────────────┬───────────────────────────────────┘                        │          ┌─────────────┴──────────────────┐          │ email trovata                  │ email NON trovata          ▼                               ▼   password temp generata          risposta neutra generica   (8 char alfanumerico)           "Se l'email esiste, riceverai          │                         istruzioni." (anti-enumeration)          ▼   ┌────────────────────────────────────────────────────────┐   │  SCHERMATA CONFERMA                                   │   │  "La tua password temporanea è: X7mK2pQa"            │   │  Valida solo per il prossimo accesso.                 │   │  Al primo login ti verrà chiesto di cambiarla.        │   │  [Torna al Login]                                     │   └────────────────────────────────────────────────────────┘          │ primo login con pwd temp          ▼   ┌────────────────────────────────────────────────────────┐   │  FORM CAMBIO PASSWORD OBBLIGATORIO                   │   │  Nuova password: [______________]                    │   │  Conferma:       [______________]                    │   │  Requisiti: min 8 char, 1 maiusc., 1 numero          │   │  [✓ Imposta nuova password → accedi]                 │   └────────────────────────────────────────────────────────┘ |
+| --- |
+
+**  CLIENTE  **
+
+# **2.  User Flow — Cliente**
+
+**Profilo:  **Il Cliente è l'utente finale della piattaforma. Accede ai contenuti assegnati dai professionisti, traccia le proprie sessioni di allenamento, monitora i progressi biometrici nel tempo e lascia feedback sui programmi completati. Ha accesso in sola lettura ai contenuti assegnati e in scrittura solo sui propri dati personali.
+
+## **2.1  Mappa di Navigazione — Sidebar e Routing**
+
+| SIDEBAR CLIENTE                    CONTENUTO PRINCIPALE   ──────────────────────────────────────────────────────────────────────────   ┌─────────────────────┐   │  P-FORCE  🏋        │   │  ─────────────────  │   │  [Dashboard]    ◄───┼───────► WIDGET: prossima sessione, progressi recenti,   │                     │         notifiche non lette, piano nutrizionale attivo   │  [Allenamenti]  ────┼───────► CATALOGO programmi filtrabili   │   ├ Catalogo        │         └─► DETTAGLIO programma → [Iscriviti]   │   ├ Il mio prog.    │             └─► SCHEDA SESSIONE (timer, esercizi)   │   └ Storico sess.   │                 └─► RIEPILOGO sessione completata   │                     │   │  [Nutrizione]   ────┼───────► PIANO NUTRIZIONALE attivo (pasti, macro)   │   ├ Piano attivo    │         └─► DETTAGLIO pasto (alimenti, grammature)   │   └ Consigli        │             └─► LISTA consigli giornalieri (non letti)   │                     │   │  [Progressi]    ────┼───────► GRAFICI: peso/BMI nel tempo, aderenza sett.   │   ├ Inserisci mis.  │         └─► FORM inserimento nuova misurazione   │   └ Storico         │             └─► TABELLA storico misurazioni   │                     │   │  [Feedback]     ────┼───────► LISTA programmi completati da valutare   │                     │         └─► FORM feedback (stelle + commento)   │                     │   │  [Profilo]      ────┼───────► FORM modifica profilo personale   │                     │   │  [Logout]           │   └─────────────────────┘   BADGE NOTIFICHE  →  mostrato su icona campanella in header                       contatore: consigli non letti + nuove assegnazioni |
+| --- |
+
+## **2.2  Wireframe Dashboard Cliente**
+
+| **▐ DASHBOARD CLIENTE ▌** |
+| --- |
+| ┌──────────────────────────────────────────────────────────────┐ |
+| │  P-FORCE   🏋  Ciao, Mario!              🔔 2  [ Esci ]    │ |
+| ├────────────┬─────────────────────────────────────────────────┤ |
+| │ Dashboard  │   OGGI: MERCOLEDÌ                               │ |
+| │ Allenamen. │   ╔══════════════════╗  ╔══════════════════╗   │ |
+| │ Nutrizione │   ║ PROSSIMA SESS.   ║  ║ ADERENZA SETT.   ║   │ |
+| │ Progressi  │   ║ Leg Day — 18:00  ║  ║ ████████░░  75%  ║   │ |
+| │ Feedback   │   ║ [▶ Avvia ora]    ║  ║ 3 / 4 sessioni   ║   │ |
+| │ Profilo    │   ╚══════════════════╝  ╚══════════════════╝   │ |
+| │            │   ╔══════════════════╗  ╔══════════════════╗   │ |
+| │            │   ║ PIANO NUTRIZ.    ║  ║ PROGRESSI        ║   │ |
+| │            │   ║ 1.840 kcal/die   ║  ║ Peso: 74.2 kg    ║   │ |
+| │            │   ║ [Vedi piano]     ║  ║ BMI:  22.4 ✓     ║   │ |
+| │            │   ╚══════════════════╝  ╚══════════════════╝   │ |
+| │            │   ── NOTIFICHE ──────────────────────────────   │ |
+| │            │   📩 Nuovo consiglio da Dott. Bianchi (ieri)   │ |
+| │            │   📋 Programma "Full Body" assegnato (lun.)    │ |
+| └────────────┴─────────────────────────────────────────────────┘ |
+
+## **2.3  Flusso: Avvia e Completa Sessione di Allenamento**
+
+Il flusso core del Cliente. Integra il timer in tempo reale, la registrazione degli esercizi eseguiti con valori reali (serie, ripetizioni, peso) e il salvataggio dello stato finale con calcolo calorie stimato.
+
+| [Allenamenti] → [Il mio programma]          │          ▼   ┌────────────────────────────────────────────────────────┐   │  SCHERMATA "IL MIO PROGRAMMA"                         │   │  Nome programma · Trainer · Livello · Settimana X/Y   │   │  Calendario settimanale con esercizi per giorno        │   │  ─────────────────────────────────────────────────    │   │  [▶ Avvia sessione di oggi]    [Vedi settimana]        │   └────────────────────┬───────────────────────────────────┘                        │ click [Avvia sessione]                        ▼   ┌────────────────────────────────────────────────────────┐   │  SCHEDA SESSIONE (modalità attiva)                    │   │  ─────────────────────────────────────────────────    │   │  ⏱  Timer: 00:00:00              [⏸ Pausa] [✗ Esci]  │   │  ─────────────────────────────────────────────────    │   │  Esercizio 1/6: SQUAT                                 │   │  Serie 3 × 10 rip · Riposo: 60s  Peso sug.: 60kg     │   │  ─────────────────────────────────────────────────    │   │  Serie 1: [___] rip  [___] kg   [✓ Fatto]            │   │  Serie 2: [___] rip  [___] kg   [✓ Fatto]            │   │  Serie 3: [___] rip  [___] kg   [✓ Fatto]            │   │  ─────────────────────────────────────────────────    │   │  [◄ Prec. esercizio]        [► Prossimo esercizio]   │   │  ─────────────────────────────────────────────────    │   │  Progresso: ████████░░  4/6 esercizi                 │   │  [✓ COMPLETA SESSIONE]                                │   └────────────────────┬───────────────────────────────────┘                        │           ┌────────────┼───────────────────┐           │ Completa   │ Abbandona          │ Errore DB           ▼            ▼                   ▼   ┌──────────────┐  ┌─────────────┐  ┌──────────────┐   │  RIEPILOGO   │  │ SALVATAGGIO │  │  ERRORE      │   │  Durata tot. │  │ PARZIALE    │  │  Mostra msg  │   │  Kcal stim.  │  │ stato:      │  │  → home      │   │  Esercizi ✓  │  │ "interrotta"│  └──────────────┘   │  [Feedback?] │  └─────────────┘   │  [Dashboard] │   └──────────────┘ |
+| --- |
+
+## **2.4  Flusso: Monitoraggio Progressi**
+
+| [Progressi] → [Inserisci misurazione]          │          ▼   ┌────────────────────────────────────────────────────────┐   │  FORM NUOVA MISURAZIONE                               │   │  Data: [oggi ▾]    Peso (kg): [___]                  │   │  Massa grassa %: [___]   Massa magra (kg): [___]      │   │  Note: [_____________________________]                │   │  ─────────────────────────────────────────────────    │   │  ℹ BMI calcolato automaticamente dal sistema          │   │  [✓ Salva misurazione]                                │   └────────────────────┬───────────────────────────────────┘                        │ salva                        ▼   ┌────────────────────────────────────────────────────────┐   │  DASHBOARD PROGRESSI                                  │   │                                                        │   │  📈 Grafico peso (ultimi 90 giorni)                   │   │      ─────────────────────────────────                │   │      75kg ┤          ╭──╮                             │   │      70kg ┤   ╭──╮  ╯  ╰──                           │   │      65kg ┤───╯  ╰──╯                                 │   │           Gen   Feb   Mar   Apr                        │   │                                                        │   │  📊 BMI attuale: 22.4  (Normopeso ✓)                 │   │  📊 Aderenza settimanale: 3/4 sessioni (75%)          │   │  📊 Totale sessioni completate: 18                    │   │  ─────────────────────────────────────────────────    │   │  [Scarica PDF storico]    [Vedi tabella completa]     │   └────────────────────────────────────────────────────────┘ |
+| --- |
+
+## **2.5  Tabella Dati — Cliente**
+
+Tutti i dati accessibili, la loro visibilità e i permessi di modifica per il ruolo Cliente.
+
+| **Campo / Dato** | **Tipo** | **Visibile a** | **Modificabile da** | **Note** |
+| --- | --- | --- | --- | --- |
+| **Nome / Cognome** | *string* | Cliente, Trainer, Nutriz., Admin | **Cliente (profilo)** | Modificabile da profilo |
+| **Email** | *string* | Cliente, Admin | **Cliente (conferma pwd)** | Richiede conferma password |
+| **Password** | *hash* | — (mai visibile) | **Cliente (cambio pwd)** | Solo hash SHA-256+salt nel DB |
+| **Foto profilo** | *image* | Tutti i ruoli | **Cliente** | Upload opzionale |
+| **Obiettivo fitness** | *lookup* | Cliente, Trainer | **Cliente** | Dalla tabella obiettivi |
+| **Data di nascita** | *date* | Cliente, Admin | **Cliente** | Usata per calcolo età |
+| **Altezza (cm)** | *real* | Cliente | **Cliente** | Usata per calcolo BMI |
+| **Peso iniziale (kg)** | *real* | Cliente, Trainer | **Cliente** | Solo al primo accesso |
+| **Note mediche** | *text* | Cliente, Nutrizionista | **Cliente** | Visibili al nutrizionista |
+| **Peso attuale (kg)** | *real* | Cliente, Trainer, Nutriz. | **Cliente (progressi)** | Da tabella progressi (ultima) |
+| **BMI attuale** | *real* | Cliente, Trainer | **✗ Nessuno** | Calcolato da trigger DB |
+| **Sessioni completate** | *integer* | Cliente, Trainer | **✗ Nessuno** | Calcolato da sessioni |
+| **Aderenza sett. %** | *real* | Cliente, Trainer | **✗ Nessuno** | Vista v_aderenza_settimanale |
+| **Programma attivo** | *FK* | Cliente, Trainer | **✗ Nessuno** | Da assegnazioni_programmi |
+| **Piano nutriz. attivo** | *FK* | Cliente, Nutrizionista | **✗ Nessuno** | Da assegnazioni_piani |
+| **Feedback lasciati** | *list* | Cliente, Admin | **Cliente (7gg)** | Max 1 per programma/piano |
+| **Consigli ricevuti** | *list* | Cliente, Nutrizionista | **✗ Nessuno** | Da consiglio_giornaliero |
+| **Storico sessioni** | *list* | Cliente, Trainer | **✗ Nessuno** | Immutabile dopo salvataggio |
+
+**  TRAINER  **
+
+# **3.  User Flow — Trainer**
+
+**Profilo:  **Il Trainer è un professionista del fitness. Gestisce la libreria esercizi globale, crea e pubblica programmi di allenamento strutturati per settimana/giorno, assegna i programmi ai clienti e ne monitora frequenza e aderenza.
+
+## **3.1  Mappa di Navigazione — Sidebar e Routing**
+
+| SIDEBAR TRAINER                    CONTENUTO PRINCIPALE   ──────────────────────────────────────────────────────────────────────────   ┌─────────────────────┐   │  P-FORCE  👟        │   │  ─────────────────  │   │  [Dashboard]    ◄───┼───────► WIDGET: clienti attivi, sessioni settimana,   │                     │         aderenza media, programmi in corso   │  [I miei Clienti] ──┼───────► LISTA clienti con aderenza e ultimo accesso   │   └ Dettaglio cli.  │         └─► SCHEDA CLIENTE: progressi, sessioni, piani   │                     │             └─► ASSEGNA PROGRAMMA al cliente   │  [Programmi]    ────┼───────► LISTA programmi propri (pubblici/privati)   │   ├ I miei prog.    │         └─► DETTAGLIO programma   │   ├ Crea nuovo      │             ├─► MODIFICA programma   │   └ Catalogo pub.   │             └─► AGGIUNGI/RIMUOVI esercizi   │                     │   │  [Libreria Eserc.] ─┼───────► LISTA esercizi (propri + globali)   │   ├ Tutti           │         └─► DETTAGLIO esercizio   │   └ Crea esercizio  │             ├─► MODIFICA (solo se creatore)   │                     │             └─► ELIMINA (solo se non in uso)   │  [Statistiche]  ────┼───────► REPORT aderenza clienti, sessioni/sett.,   │                     │         progressi aggregati, feedback ricevuti   │  [Profilo]      ────┼───────► FORM modifica profilo trainer   │  [Logout]           │   └─────────────────────┘ |
+| --- |
+
+## **3.2  Wireframe Dashboard Trainer**
+
+| **▐ DASHBOARD TRAINER ▌** |
+| --- |
+| ┌──────────────────────────────────────────────────────────────┐ |
+| │  P-FORCE   👟  Trainer: Luca Verdi             [ Esci ]    │ |
+| ├────────────┬─────────────────────────────────────────────────┤ |
+| │ Dashboard  │   ╔══════════╗ ╔══════════╗ ╔══════════╗       │ |
+| │ Clienti 12 │   ║ CLIENTI  ║ ║ SESSIONI ║ ║ ADERENZA ║       │ |
+| │ Programmi  │   ║  12      ║ ║ 34 / sett║ ║  72%  ↑  ║       │ |
+| │ Libreria   │   ╚══════════╝ ╚══════════╝ ╚══════════╝       │ |
+| │ Statistiche│   ── I TUOI CLIENTI ─────────────────────────  │ |
+| │ Profilo    │   ┌───────────────────────────────────────────┐ │ |
+| │            │   │ Mario R.    ████████░░ 75%  ult: ieri    │ │ |
+| │            │   │ Anna C.     ██████████100%  ult: oggi    │ │ |
+| │            │   │ Giorgio M.  ████░░░░░░  40%  ult: 5gg    │ │ |
+| │            │   │ [Vedi tutti i 12 clienti →]              │ │ |
+| │            │   └───────────────────────────────────────────┘ │ |
+| │            │   ── I TUOI PROGRAMMI ──────────────────────  │ |
+| │            │   ● Full Body 4x4 (pub.) · 8 assegnazioni     │ |
+| │            │   ○ Ipertrofia Max (priv) · 3 assegnazioni    │ |
+| │            │   [+ Crea nuovo programma]                     │ |
+| └────────────┴─────────────────────────────────────────────────┘ |
+
+## **3.3  Flusso: Crea Programma di Allenamento (3 step)**
+
+Il flusso di creazione è guidato in 3 passi: informazioni generali → composizione settimanale (esercizi per giorno) → anteprima e salvataggio. La composizione usa un sistema giorno × settimana con selezione dalla libreria esercizi.
+
+| [Programmi] → [Crea nuovo programma]          │          ▼   ┌────────────────────────────────────────────────────────┐   │  STEP 1/3 — INFORMAZIONI GENERALI                    │   │  Titolo: [_________________________]                  │   │  Obiettivo: [Dimagrimento ▾]                          │   │  Livello:   ○ Principiante  ○ Intermedio  ○ Avanzato  │   │  Durata (settimane): [___]                            │   │  Sessioni/settimana: [___]                            │   │  Descrizione: [______________________________]        │   │  Visibilità: ○ Privato  ○ Pubblico in catalogo        │   │                                          [Avanti ►]  │   └────────────────────┬───────────────────────────────────┘                        │                        ▼   ┌────────────────────────────────────────────────────────┐   │  STEP 2/3 — COMPOSIZIONE SETTIMANALE                 │   │  Settimana: [1 ▾]    Giorno: [Lunedì ▾]              │   │  ─────────────────────────────────────────────────    │   │  Esercizi aggiunti:                                   │   │  1. Squat · 3×10 · 60s riposo  [✎] [✗]              │   │  2. Stacchi · 4×8 · 90s riposo [✎] [✗]              │   │  ─────────────────────────────────────────────────    │   │  [+ Aggiungi esercizio dalla libreria]                │   │    └─► MODAL: cerca esercizio, imposta serie/rip      │   │  [◄ Indietro]              [Avanti ►]                │   └────────────────────┬───────────────────────────────────┘                        │                        ▼   ┌────────────────────────────────────────────────────────┐   │  STEP 3/3 — ANTEPRIMA E SALVATAGGIO                  │   │  Riepilogo programma: titolo, livello, settimane      │   │  Calendario compatto (settimana × giorno)             │   │  N. esercizi totali: 24                               │   │  Volume stimato/settimana: 180 serie                  │   │  ─────────────────────────────────────────────────    │   │  [◄ Modifica]              [✓ Salva programma]        │   └────────────────────┬───────────────────────────────────┘                        │ salva                        ▼   ┌────────────────────────────────────────────────────────┐   │  CONFERMA  ✓  Programma salvato con successo          │   │  [Assegna a un cliente]    [Torna ai programmi]        │   └────────────────────────────────────────────────────────┘ |
+| --- |
+
+## **3.4  Flusso: Assegna Programma a Cliente**
+
+Il Trainer seleziona il cliente dalla lista e assegna un programma. Il sistema verifica che il cliente non abbia già un programma attivo prima di procedere.
+
+| [I miei Clienti] → seleziona cliente → [Assegna programma]          │          ▼   ┌────────────────────────────────────────────────────────┐   │  MODAL — ASSEGNA PROGRAMMA A: Mario Rossi            │   │  ─────────────────────────────────────────────────    │   │  Stato attuale: nessun programma attivo               │   │  ─────────────────────────────────────────────────    │   │  Seleziona programma: [I miei programmi ▾]            │   │  ┌──────────────────────────────────────────────┐    │   │  │ ○ Full Body 4x4 (Avanzato · 8 settimane)    │    │   │  │ ○ Cardio Base  (Principiante · 4 settimane) │    │   │  │ ○ Ipertrofia   (Intermedio · 12 settimane)  │    │   │  └──────────────────────────────────────────────┘    │   │  Data inizio: [oggi ▾]    Data fine: [facoltativa]   │   │  Note: [_________________________________]            │   │  ─────────────────────────────────────────────────    │   │  ⚠ Il cliente ha già 1 programma attivo?             │   │    → blocco con messaggio: "Chiudi prima il corrente" │   │  ─────────────────────────────────────────────────    │   │  [Annulla]                    [✓ Assegna]             │   └────────────────────┬───────────────────────────────────┘                        │ OK                        ▼     assegnazioni_programmi INSERT · stato='attivo'     notifica in-app inviata al cliente     badge notifiche cliente +1 |
+| --- |
+
+## **3.5  Tabella Dati — Trainer**
+
+| **Campo / Dato** | **Tipo** | **Visibile a** | **Modificabile da** | **Note** |
+| --- | --- | --- | --- | --- |
+| **Nome / Cognome** | *string* | Tutti i ruoli | **Trainer (profilo)** |  |
+| **Email** | *string* | Trainer, Admin | **Trainer (con conferma pwd)** |  |
+| **Programmi creati** | *list* | Trainer, Admin | **Trainer (solo propri)** | Con stato pubblico/privato |
+| **Titolo programma** | *string* | Trainer, Clienti (pub.) | **Trainer creatore** |  |
+| **Livello programma** | *enum* | Tutti | **Trainer creatore** | princ./intermed./avanzato |
+| **Obiettivo programma** | *lookup* | Tutti | **Trainer creatore** | Dalla tabella obiettivi |
+| **Esercizi del prog.** | *list* | Trainer, Cliente assegn. | **Trainer creatore** | Con serie/rip/giorno |
+| **Lista clienti assegn.** | *list* | Trainer | **✗ Nessuno** | Da assegnazioni_programmi |
+| **Progressi cliente** | *list* | Trainer | **✗ Nessuno** | Sola lettura |
+| **Sessioni cliente** | *list* | Trainer | **✗ Nessuno** | Sola lettura |
+| **Aderenza sett. cliente** | *real* | Trainer | **✗ Nessuno** | Vista v_aderenza_settimanale |
+| **Libreria esercizi** | *list* | Tutti i Trainer | **Trainer creatore esercizio** | ON DELETE RESTRICT se in uso |
+| **Feedback ricevuti** | *list* | Trainer | **✗ Nessuno** | Solo lettura, con rating medio |
+| **Rating medio prog.** | *real* | Tutti (catalogo) | **✗ Nessuno** | Vista v_rating_programmi |
+
+**  NUTRIZIONISTA  **
+
+# **4.  User Flow — Nutrizionista**
+
+**Profilo:  **Il Nutrizionista gestisce piani alimentari strutturati (piano → pasti → alimenti con grammature) e invia consigli giornalieri personalizzati ai clienti assegnati. Monitora l'aderenza ai piani e i feedback ricevuti.
+
+## **4.1  Mappa di Navigazione — Sidebar e Routing**
+
+| SIDEBAR NUTRIZIONISTA              CONTENUTO PRINCIPALE   ──────────────────────────────────────────────────────────────────────────   ┌─────────────────────┐   │  P-FORCE  🥗        │   │  ─────────────────  │   │  [Dashboard]    ◄───┼───────► WIDGET: clienti attivi, piani assegnati,   │                     │         aderenza media ai piani, consigli inviati   │  [I miei Clienti] ──┼───────► LISTA clienti con aderenza piano attivo   │   └ Dettaglio cli.  │         └─► SCHEDA CLIENTE: piano attivo, feedback   │                     │             └─► ASSEGNA PIANO / INVIA CONSIGLIO   │  [Piani Nutriz.]────┼───────► LISTA piani propri   │   ├ I miei piani    │         └─► DETTAGLIO piano (pasti, macro totali)   │   ├ Crea piano      │             ├─► MODIFICA piano   │   └ Libreria alim.  │             └─► GESTISCI PASTI e ALIMENTI   │                     │   │  [Consigli]     ────┼───────► STORICO consigli inviati per cliente   │   ├ Invia nuovo     │         └─► FORM: testo + categoria + cliente   │   └ Storico         │   │                     │   │  [Libreria Alim.] ──┼───────► LISTA alimenti con macronutrienti   │   └ Aggiungi alim.  │         └─► FORM nuovo alimento (kcal/100g, macro)   │                     │   │  [Statistiche]  ────┼───────► ADERENZA piani, feedback ricevuti,   │                     │         macro medi clienti, trend settimanale   │  [Profilo]      ────┼───────► FORM modifica profilo   │  [Logout]           │   └─────────────────────┘ |
+| --- |
+
+## **4.2  Wireframe Dashboard Nutrizionista**
+
+| **▐ DASHBOARD NUTRIZIONISTA ▌** |
+| --- |
+| ┌──────────────────────────────────────────────────────────────┐ |
+| │  P-FORCE   🥗  Nutriz.: Dr.ssa Elena Russo      [ Esci ]   │ |
+| ├────────────┬─────────────────────────────────────────────────┤ |
+| │ Dashboard  │   ╔═══════════╗ ╔═══════════╗ ╔═══════════╗   │ |
+| │ Clienti 8  │   ║ CLIENTI   ║ ║ PIANI     ║ ║ CONSIGLI  ║   │ |
+| │ Piani      │   ║  8 attivi ║ ║ 5 attivi  ║ ║ 12 inviati║   │ |
+| │ Consigli   │   ╚═══════════╝ ╚═══════════╝ ╚═══════════╝   │ |
+| │ Lib.Alim.  │   ── ADERENZA PIANI CLIENTI ─────────────────  │ |
+| │ Statistiche│   ┌───────────────────────────────────────────┐ │ |
+| │ Profilo    │   │ Mario R.   Piano Dimagrimento  ██████ 60% │ │ |
+| │            │   │ Anna C.    Piano Mantenimento  ████████90%│ │ |
+| │            │   │ Luisa M.   Piano Massa         ███░░░  50%│ │ |
+| │            │   └───────────────────────────────────────────┘ │ |
+| │            │   ── ULTIMI CONSIGLI INVIATI ───────────────  │ |
+| │            │   💬 Mario R. "Idratazione" · letto ✓         │ |
+| │            │   💬 Luisa M. "Timing"      · non letto ●     │ |
+| │            │   [+ Invia nuovo consiglio]                    │ |
+| └────────────┴─────────────────────────────────────────────────┘ |
+
+## **4.3  Flusso: Crea Piano Nutrizionale (3 step)**
+
+La creazione del piano segue una struttura gerarchica: informazioni generali → composizione pasti (alimenti + grammature con calcolo macro in tempo reale) → anteprima con riepilogo macronutrienti.
+
+| [Piani Nutrizionali] → [Crea piano]          │          ▼   ┌────────────────────────────────────────────────────────┐   │  STEP 1/3 — INFORMAZIONI PIANO                       │   │  Titolo: [_________________________]                  │   │  Kcal giornaliere target: [_____]                    │   │  Descrizione: [______________________________]        │   │  Visibilità: ○ Privato  ○ Pubblico                   │   │                                          [Avanti ►]  │   └────────────────────┬───────────────────────────────────┘                        │                        ▼   ┌────────────────────────────────────────────────────────┐   │  STEP 2/3 — COMPOSIZIONE PASTI                       │   │  Pasti del piano:                                     │   │  ┌──────────────────────────────────────────────┐    │   │  │ 1. Colazione  08:00  [+ Aggiungi alimento]  │    │   │  │    - Fiocchi d'avena  80g  → 300 kcal       │    │   │  │    - Latte scremato   200ml→  66 kcal       │    │   │  │    Totale pasto: 366 kcal · P:14g C:58g G:4g│    │   │  │ 2. Pranzo     13:00  [+ Aggiungi alimento]  │    │   │  │ 3. Cena       20:00  [+ Aggiungi alimento]  │    │   │  │ [+ Aggiungi pasto]                          │    │   │  └──────────────────────────────────────────────┘    │   │  Totale piano: 1.840 kcal · P:140g C:210g G:52g      │   │  Target: 1.900 kcal  ⚠ -60 kcal rispetto al target  │   │  [◄ Indietro]                        [Avanti ►]     │   └────────────────────┬───────────────────────────────────┘                        │                        ▼   ┌────────────────────────────────────────────────────────┐   │  STEP 3/3 — ANTEPRIMA E SALVATAGGIO                  │   │  Riepilogo macronutrienti (grafico torta testuale)    │   │  Proteine 30% · Carboidrati 46% · Grassi 25%         │   │  [◄ Modifica]               [✓ Salva piano]          │   └────────────────────┬───────────────────────────────────┘                        │                        ▼   CONFERMA ✓  →  [Assegna a cliente]  [Torna ai piani] |
+| --- |
+
+## **4.4  Flusso: Invia Consiglio Giornaliero**
+
+| [Consigli] → [Invia nuovo consiglio]          │          ▼   ┌────────────────────────────────────────────────────────┐   │  FORM — NUOVO CONSIGLIO GIORNALIERO                  │   │  Cliente: [seleziona ▾]     Data: [oggi ▾]            │   │  Categoria: ○ Idratazione  ○ Integrazione            │   │             ○ Timing       ○ Abitudini  ○ Altro       │   │  Testo consiglio:                                     │   │  ┌──────────────────────────────────────────────┐    │   │  │ Ricorda di bere almeno 2L di acqua oggi...  │    │   │  └──────────────────────────────────────────────┘    │   │  [✓ Invia consiglio]                                 │   └────────────────────┬───────────────────────────────────┘                        │ invia                        ▼   consiglio_giornaliero INSERT · letto=0   badge notifiche cliente +1   consiglio visibile nella dashboard cliente ;  cliente apre consiglio → letto=1 → badge -1 |
+| --- |
+
+## **4.5  Tabella Dati — Nutrizionista**
+
+| **Campo / Dato** | **Tipo** | **Visibile a** | **Modificabile da** | **Note** |
+| --- | --- | --- | --- | --- |
+| **Nome / Cognome** | *string* | Tutti i ruoli | **Nutriz. (profilo)** |  |
+| **Piani creati** | *list* | Nutrizionista, Admin | **Nutriz. (solo propri)** |  |
+| **Titolo piano** | *string* | Nutrizionista, Cliente ass. | **Nutriz. creatore** |  |
+| **Kcal giornaliere** | *real* | Nutriz., Cliente assegnato | **Nutriz. creatore** | Calcolato da somma pasti |
+| **Pasti del piano** | *list* | Nutriz., Cliente assegnato | **Nutriz. creatore** | Composizione: ordine+orario |
+| **Alimenti del pasto** | *list* | Nutriz., Cliente assegnato | **Nutriz. creatore** | Con grammature e macro |
+| **Macronutrienti totali** | *calc* | Nutriz., Cliente assegnato | **✗ Nessuno** | Calcolati da alimenti×grammi |
+| **Lista clienti assegn.** | *list* | Nutrizionista | **✗ Nessuno** | Da assegnazioni_piani |
+| **Piano cliente** | *FK* | Nutrizionista | **Nutrizionista** | Può assegnare nuovo piano |
+| **Aderenza piano cliente** | *real* | Nutrizionista | **✗ Nessuno** | Calcolata da sessioni |
+| **Consigli inviati** | *list* | Nutrizionista | **✗ Nessuno** | Storico per cliente |
+| **Stato lettura consiglio** | *bool* | Nutrizionista | **✗ Nessuno** | letto=0/1 nel DB |
+| **Note mediche cliente** | *text* | Nutrizionista | **✗ Nessuno** | Sola lettura |
+| **Libreria alimenti** | *list* | Tutti i Nutrizionisti | **Nutriz. creatore** | Condivisa globalmente |
+| **Feedback sui piani** | *list* | Nutrizionista | **✗ Nessuno** | Rating medio visibile |
+
+**  ADMIN  [OUT OF SCOPE v1.0 — EXT-09 per v2.0]  **
+
+# **5.  User Flow — Admin**
+
+**Nota scope:  **Il ruolo Admin è documentato nell'architettura per completezza progettuale ma è OUT OF SCOPE per la versione 1.0 universitaria. I flussi qui descritti si riferiscono alla versione 2.0. La classe Admin esiste nel modello OOP come estensione pianificata (EXT-09).
+
+## **5.1  Mappa di Navigazione — Sidebar e Routing**
+
+| SIDEBAR ADMIN                      CONTENUTO PRINCIPALE   ──────────────────────────────────────────────────────────────────────────   ┌─────────────────────┐   │  P-FORCE  ⚙        │   │  ─────────────────  │   │  [Dashboard]    ◄───┼───────► KPI globali: utenti totali per ruolo,   │                     │         sessioni ultime 7 giorni, feedback medi,   │                     │         programmi pubblici attivi   │  [Utenti]       ────┼───────► LISTA tutti gli utenti (filtrabile per ruolo)   │   ├ Tutti           │         └─► SCHEDA UTENTE   │   ├ Clienti         │             ├─► Visualizza dati   │   ├ Trainer         │             ├─► Modifica ruolo   │   └ Nutrizionisti   │             ├─► Disabilita / Riabilita account   │                     │             └─► Reset password   │  [Contenuti]    ────┼───────► LISTA tutti i programmi e piani (globale)   │   ├ Programmi       │         └─► Visualizza · Stato · Feedback   │   └ Piani nutriz.   │             (Admin vede ma NON modifica contenuti)   │                     │   │  [Feedback]     ────┼───────► LISTA tutti i feedback con moderazione   │                     │         └─► [✓ Approva] [✗ Rimuovi]  (futura v2)   │                     │   │  [Log Sistema]  ────┼───────► LOG degli accessi e degli errori   │                     │         filtro: data, tipo evento, utente   │                     │   │  [Statistiche]  ────┼───────► REPORT aggregati: aderenza piattaforma,   │                     │         sessioni per fascia oraria, top programmi   │                     │   │  [Backup]       ────┼───────► [⬇ Esporta DB SQLite]  (OUT OF SCOPE v1.0)   │  [Profilo]      ────┼───────► FORM modifica profilo admin   │  [Logout]           │   └─────────────────────┘   NOTA: il ruolo Admin è OUT OF SCOPE per v1.0 universitaria.          Documentato come EXT-09 per v2.0. |
+| --- |
+
+## **5.2  Flusso: Gestione Utente**
+
+| [Utenti] → filtra per ruolo → seleziona utente          │          ▼   ┌────────────────────────────────────────────────────────┐   │  SCHEDA UTENTE — Marco Bianchi (trainer)              │   │  ─────────────────────────────────────────────────    │   │  ID: 42  ·  Email: marco@pforce.it                   │   │  Registrato: 12/01/2025  ·  Ultimo accesso: ieri     │   │  Stato: ● ATTIVO   Ruolo: trainer                    │   │  ─────────────────────────────────────────────────    │   │  Programmi creati: 8   ·   Clienti assegnati: 12     │   │  ─────────────────────────────────────────────────    │   │  AZIONI:                                              │   │  [✎ Modifica ruolo ▾]  → seleziona nuovo ruolo       │   │  [⊘ Disabilita account]  → conferma modale           │   │  [↺ Reset password]    → genera password temporanea  │   │  ─────────────────────────────────────────────────    │   │  GUARDRAIL:                                           │   │  ⚠ Non puoi disabilitare un account con assegnazioni │   │    attive senza prima trasferirle o chiuderle.        │   └────────────────────────────────────────────────────────┘ |
+| --- |
+
+## **5.3  Tabella Dati — Admin**
+
+| **Campo / Dato** | **Tipo** | **Visibile a** | **Modificabile da** | **Note** |
+| --- | --- | --- | --- | --- |
+| **Lista utenti** | *list* | Admin | **Admin (ruolo, stato)** | Filtrabile per ruolo |
+| **Stato account** | *bool* | Admin | **Admin** | attivo=0/1 (soft delete) |
+| **Ruolo utente** | *enum* | Admin | **Admin** | cliente/trainer/nutrizionista |
+| **Password hash** | *—* | ✗ Nessuno (mai) | **Admin (reset)** | Admin genera pwd temp |
+| **Sessioni globali** | *stats* | Admin | **✗ Nessuno** | Aggregate per report |
+| **Feedback globali** | *list* | Admin | **Admin (moderaz.)** | Futura v2.0 |
+| **Log accessi** | *list* | Admin | **✗ Nessuno** | Timestamp + evento + user |
+| **Statistiche piattaforma** | *report* | Admin | **✗ Nessuno** | KPI aggregati |
+| **Programmi pubblici** | *list* | Admin | **✗ Nessuno** | Solo lettura per Admin |
+| **Piani pubblici** | *list* | Admin | **✗ Nessuno** | Solo lettura per Admin |
+| **Backup DB** | *action* | Admin | **Admin** | OUT OF SCOPE v1.0 |
+
+# **6.  Matrice di Navigazione Completa**
+
+La tabella seguente fornisce una visione sinottica di tutte le schermate del sistema, con indicazione dell'accesso, delle operazioni disponibili e dei dati mostrati per ciascuna. Utile come riferimento rapido per l'implementazione della GUI.
+
+## **6.1  Schermate comuni (tutti i ruoli)**
+
+| **Schermata** | **Accesso da** | **Operazioni principali** | **Dati mostrati** |
+| --- | --- | --- | --- |
+| **Login** | Splash screen | Inserisce email + password · [Accedi] · [Password?] · link a registrazione | Form vuoto · link recovery |
+| **Registrazione** | Link da Login | Inserisce dati personali e ruolo · [Registrati] | Form: nome, email, pwd×2, ruolo |
+| **Recupero pwd** | Link da Login | Inserisce email · riceve password temporanea | Messaggio neutro anti-enumeration |
+| **Cambio pwd obbligatorio** | Primo login con pwd temp | Inserisce nuova password (min 8 char) | Form nuova pwd + conferma |
+| **Modifica Profilo** | Sidebar → Profilo | Modifica nome, email (con conferma pwd), foto | Dati attuali pre-compilati |
+| **Cambio Password** | Profilo → sicurezza | Inserisce vecchia + nuova + conferma password | Form password con requisiti |
+
+## **6.2  Schermate Cliente**
+
+| **Schermata** | **Accesso da** | **Operazioni principali** | **Dati mostrati** |
+| --- | --- | --- | --- |
+| **Dashboard Cliente** | Login → redirect | Accede a tutte le sezioni · legge notifiche | Widget: sessione, aderenza, piano, progressi, notifiche |
+| **Catalogo Allenamenti** | Sidebar → Allenamenti | Filtra per obiettivo/livello/durata · seleziona programma | Lista programmi pubblici + rating medio + trainer |
+| **Il mio programma** | Allenamenti → Il mio prog. | Visualizza calendario settimanale · [Avvia sessione] | Nome, settimana corrente, esercizi per giorno |
+| **Scheda Sessione** | Il mio programma → [Avvia] | Timer · registra serie/rip/peso reali · [Completa] o [Abbandona] | Timer live · esercizi con suggerimenti · progress bar |
+| **Riepilogo Sessione** | Dopo completamento | [Lascia feedback] · [Dashboard] | Durata, kcal stimate, esercizi completati % |
+| **Piano Nutrizionale** | Sidebar → Nutrizione | Legge pasti e alimenti (sola lettura) | Pasti ordinati · alimenti con grammature e macro |
+| **Consigli Giornalieri** | Nutrizione → Consigli | Legge consigli · click → segna come letto | Lista consigli con data, categoria, stato lettura |
+| **Progressi** | Sidebar → Progressi | [Inserisci misurazione] · vedi grafici · vedi tabella storico | Grafico peso/BMI, aderenza sett., totale sessioni |
+| **Form Misurazione** | Progressi → Inserisci | Inserisce peso, massa grassa, note · [Salva] | Form con data pre-compilata |
+| **Feedback** | Sidebar → Feedback | Seleziona programma/piano completato · voto 1-5 + commento · [Invia] | Lista programmi completati senza feedback |
+
+## **6.3  Schermate Trainer**
+
+| **Schermata** | **Accesso da** | **Operazioni principali** | **Dati mostrati** |
+| --- | --- | --- | --- |
+| **Dashboard Trainer** | Login → redirect | Accede a clienti e programmi rapidamente | KPI: clienti attivi, sessioni/sett., aderenza media, top programma |
+| **Lista Clienti** | Sidebar → I miei Clienti | Filtra · ordina per aderenza · click → scheda cliente | Nome, aderenza %, ultimo accesso, programma attivo |
+| **Scheda Cliente** | Lista Clienti → click | Visualizza dettagli · [Assegna programma] · [Vedi sessioni] | Progressi, sessioni, aderenza, piano attivo |
+| **Assegna Programma** | Scheda Cliente → [Assegna] | Seleziona programma · data inizio/fine · [Conferma] | Modal con lista propri programmi + guardrail max 1 attivo |
+| **Lista Programmi** | Sidebar → Programmi | Filtra per stato · [Crea nuovo] · click → dettaglio | Titolo, livello, n. assegnazioni, rating medio |
+| **Dettaglio Programma** | Lista → click | [Modifica] · [Elimina] · [Assegna a cliente] | Calendario settimanale, esercizi, statistiche uso |
+| **Crea/Modifica Prog.** | Lista → [Crea nuovo] | Wizard 3 step: info → esercizi × giorno → anteprima | Form strutturato con libreria esercizi integrata |
+| **Libreria Esercizi** | Sidebar → Libreria | [Crea esercizio] · modifica (solo proprio) · elimina (se non in uso) | Lista: nome, categoria, muscoli, video |
+| **Crea/Modifica Eserc.** | Libreria → [Crea] | Inserisce nome, categoria, muscoli primari/sec., video link | Form con multiselect muscoli |
+| **Statistiche Trainer** | Sidebar → Statistiche | Sola lettura · filtra per periodo | Report: aderenza clienti, sessioni, feedback ricevuti, trend |
+
+## **6.4  Schermate Nutrizionista**
+
+| **Schermata** | **Accesso da** | **Operazioni principali** | **Dati mostrati** |
+| --- | --- | --- | --- |
+| **Dashboard Nutriz.** | Login → redirect | Accede a clienti e piani rapidamente | KPI: clienti attivi, piani, consigli, aderenza media |
+| **Lista Clienti** | Sidebar → I miei Clienti | Click → scheda cliente | Nome, piano attivo, aderenza %, ultimi consigli |
+| **Scheda Cliente** | Lista → click | [Assegna piano] · [Invia consiglio] · vedi note mediche | Aderenza, macronutrienti medi, feedback piano |
+| **Lista Piani** | Sidebar → Piani | [Crea piano] · modifica (solo propri) · elimina (se non attivi) | Titolo, kcal, n. pasti, n. assegnazioni |
+| **Dettaglio Piano** | Lista → click | [Modifica] · [Assegna a cliente] · vedi macro totali | Pasti ordinati, alimenti, macro per pasto e totali |
+| **Crea/Modifica Piano** | Lista → [Crea] | Wizard 3 step: info → pasti+alimenti (macro live) → anteprima | Form con libreria alimenti, grammature, calcolo auto kcal |
+| **Invia Consiglio** | Sidebar → Consigli → [Invia] | Seleziona cliente, categoria, testo · [Invia] | Form con dropdown categoria |
+| **Storico Consigli** | Sidebar → Consigli → Storico | Filtra per cliente · vedi stato lettura | Lista: data, testo, categoria, letto si/no |
+| **Libreria Alimenti** | Sidebar → Lib. Alimenti | [Aggiungi alimento] · modifica (solo proprio) · ricerca per nome | Nome, kcal/100g, macro, fonte |
+| **Statistiche Nutriz.** | Sidebar → Statistiche | Sola lettura · filtra per periodo | Aderenza piani, feedback ricevuti, macro medi clienti |
+
+# **7.  Guardrail e Vincoli di Business**
+
+I guardrail sono controlli preventivi mostrati all'utente prima o durante un'operazione. Sono implementati sia lato Controller (C++) sia lato GUI (JavaScript). La regola è: il Controller è la fonte di verità, la GUI anticipa i controlli per UX ma non li sostituisce.
+
+| **Ruolo** | **Operazione** | **Vincolo** | **Messaggio UI** | **Layer** |
+| --- | --- | --- | --- | --- |
+| **Cliente** | Iscriversi a programma | Max 1 programma attivo per volta | *"**Hai già un programma attivo. Completalo o abbandonalo prima di sceglierne uno nuovo.**"* | Controller + GUI |
+| **Cliente** | Lasciare feedback | Solo su programmi/piani completati · 1 per oggetto | *"**Puoi lasciare feedback solo su contenuti che hai completato.**"* | Controller |
+| **Cliente** | Modificare feedback | Solo entro 7 giorni dalla pubblicazione | *"**Il periodo di modifica è scaduto.**"* | Controller |
+| **Cliente** | Inserire misurazione | Nessun intervallo minimo obbligatorio | *—* | — |
+| **Trainer** | Eliminare programma | Non eliminabile se ha assegnazioni attive | *"**Il programma ha clienti attivi. Chiudi le assegnazioni prima di eliminarlo.**"* | Controller (RESTRICT) |
+| **Trainer** | Assegnare programma | Cliente già con programma attivo | *"**Mario R. ha già un programma attivo. Non è possibile assegnarne un secondo.**"* | Controller |
+| **Trainer** | Modificare esercizio | Solo il creatore può modificare | *"**Non sei il creatore di questo esercizio.**"* | Controller |
+| **Trainer** | Eliminare esercizio | Non eliminabile se usato in programmi | *"**Questo esercizio è usato in 3 programmi. Rimuovilo prima di eliminarlo.**"* | Controller (RESTRICT) |
+| **Nutriz.** | Assegnare piano | Cliente già con piano attivo | *"**Il cliente ha già un piano attivo.**"* | Controller |
+| **Nutriz.** | Eliminare piano | Non eliminabile se ha assegnazioni attive | *"**Il piano ha clienti attivi.**"* | Controller |
+| **Admin** | Disabilitare account | Account con assegnazioni attive | *"**Trasferisci o chiudi le assegnazioni attive prima di disabilitare l**'**account.**"* | Controller |
+| **Sistema** | Login | >5 tentativi falliti → lock 15 min | *"**Troppi tentativi. Riprova tra 15 minuti.**"* | Controller + log |
+
+# **Appendice — Registro delle Revisioni**
+
+| **Versione** | **Data** | **Descrizione** | **Autore** |
+| --- | --- | --- | --- |
+| **v1.0** | 2024/2025 | Prima emissione. User flow completi per Cliente, Trainer, Nutrizionista e Admin. Diagrammi testuali, wireframe, tabelle dati, matrice navigazione e guardrail. | Team P-Force |
+
+	UX Design · Software Architecture  2024/2025	P-Force User Flow

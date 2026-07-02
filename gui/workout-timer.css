@@ -1,0 +1,300 @@
+/* =============================================================================
+   P-FORCE  |  workout-timer.css
+   Stili per il modulo "Workout Timer" (cronometro sessione + countdown
+   recupero). Usa esclusivamente le CSS custom properties già definite in
+   dashboard-cliente.css (:root) — nessun colore hard-coded fuori tema.
+   ============================================================================= */
+
+/* ── Contenitore generale del widget: 2 colonne (cronometro | recupero) ──────── */
+.timer-widget {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-lg);
+}
+
+@media (max-width: 720px) {
+  .timer-widget {
+    grid-template-columns: 1fr;
+  }
+}
+
+.timer-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  background-color: var(--color-card-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.timer-panel__title {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-2);
+  align-self: flex-start;
+}
+
+/* ── CRONOMETRO DI SESSIONE ──────────────────────────────────────────────────── */
+
+.session-time-display {
+  font-variant-numeric: tabular-nums;
+  font-size: 2.6rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--color-text);
+  line-height: 1;
+}
+
+.timer-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--color-text-2);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+.timer-badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--color-text-3);
+}
+
+.timer-badge--active {
+  color: var(--color-green-text);
+  background-color: rgba(34, 197, 94, 0.1);
+  border-color: rgba(34, 197, 94, 0.25);
+}
+
+.timer-badge--active::before {
+  background-color: var(--color-green);
+  box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55);
+  animation: timer-pulse 1.6s ease-out infinite;
+}
+
+.timer-badge--paused {
+  color: var(--color-amber-text);
+  background-color: rgba(245, 158, 11, 0.1);
+  border-color: rgba(245, 158, 11, 0.3);
+}
+
+.timer-badge--paused::before {
+  background-color: var(--color-amber);
+}
+
+@keyframes timer-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.45); }
+  70%  { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+}
+
+/* ── Pulsanti di controllo (Avvia / Pausa / Reset) ────────────────────────────── */
+.timer-controls {
+  display: flex;
+  gap: var(--space-sm);
+  width: 100%;
+}
+
+.timer-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-2);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast),
+              transform var(--transition-fast), opacity var(--transition-fast);
+}
+
+.timer-btn:hover:not(:disabled) {
+  border-color: var(--color-border-2);
+  background-color: var(--color-card);
+}
+
+.timer-btn:active:not(:disabled) { transform: scale(0.97); }
+
+.timer-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.timer-btn:focus-visible {
+  outline: 2px solid var(--color-red);
+  outline-offset: 2px;
+}
+
+.timer-btn--primary {
+  background-color: var(--color-red);
+  border-color: var(--color-red);
+  color: #fff;
+}
+
+.timer-btn--primary:hover:not(:disabled) {
+  background-color: var(--color-red-hover);
+  border-color: var(--color-red-hover);
+}
+
+.timer-btn--ghost {
+  background-color: transparent;
+}
+
+/* ── COUNTDOWN DI RECUPERO — anello SVG di progresso ──────────────────────────── */
+
+.rest-ring-wrap {
+  position: relative;
+  width: 160px;
+  height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: filter var(--transition-base);
+}
+
+.rest-ring {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg); /* l'anello parte dalle ore 12 */
+}
+
+.rest-ring__track {
+  fill: none;
+  stroke: var(--color-border-2);
+  stroke-width: 8;
+}
+
+.rest-ring__progress {
+  fill: none;
+  stroke: var(--color-red);
+  stroke-width: 8;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.18s linear, stroke var(--transition-base);
+}
+
+.rest-ring-wrap--warning .rest-ring__progress {
+  stroke: var(--color-amber);
+}
+
+.rest-ring-wrap--warning {
+  animation: rest-ring-blink 0.9s ease-in-out infinite;
+}
+
+@keyframes rest-ring-blink {
+  0%, 100% { filter: drop-shadow(0 0 0 transparent); }
+  50%      { filter: drop-shadow(0 0 10px rgba(245, 158, 11, 0.45)); }
+}
+
+.rest-ring-wrap--complete .rest-ring__progress {
+  stroke: var(--color-green);
+}
+
+.rest-ring-wrap--complete {
+  animation: rest-ring-complete-flash 0.65s ease-in-out 2;
+}
+
+@keyframes rest-ring-complete-flash {
+  0%, 100% { filter: drop-shadow(0 0 0 transparent); }
+  50%      { filter: drop-shadow(0 0 14px rgba(34, 197, 94, 0.55)); }
+}
+
+.rest-time-display {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+/* ── Preset rapidi di durata recupero (30s / 60s / 90s / 120s) ────────────────── */
+.timer-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 100%;
+  justify-content: center;
+}
+
+.timer-preset {
+  appearance: none;
+  border: 1px solid var(--color-border-2);
+  background-color: var(--color-surface);
+  color: var(--color-text-2);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast),
+              border-color var(--transition-fast);
+}
+
+.timer-preset:hover {
+  color: var(--color-text);
+  border-color: var(--color-border-2);
+}
+
+.timer-preset--active {
+  background-color: var(--color-red);
+  border-color: var(--color-red);
+  color: #fff;
+}
+
+.timer-preset:focus-visible {
+  outline: 2px solid var(--color-red);
+  outline-offset: 2px;
+}
+
+/* ── Input personalizzato durata recupero (in secondi) ────────────────────────── */
+.timer-custom-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.timer-custom-input-wrap label {
+  font-size: 0.78rem;
+  color: var(--color-text-2);
+  white-space: nowrap;
+}
+
+.timer-custom-input {
+  flex: 1;
+  appearance: none;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-2);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 0.85rem;
+  padding: 6px 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-custom-input:focus-visible {
+  outline: 2px solid var(--color-red);
+  outline-offset: 1px;
+  border-color: var(--color-red);
+}

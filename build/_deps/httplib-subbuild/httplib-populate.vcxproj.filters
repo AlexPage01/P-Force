@@ -1,0 +1,44 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="18.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <CustomBuild Include="C:\Users\Alessandro\Desktop\P-Force_5\P-Force\build\_deps\httplib-subbuild\CMakeFiles\28ec18f9921e88b9fe3edb6c579ade36\httplib-populate-mkdir.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\Alessandro\Desktop\P-Force_5\P-Force\build\_deps\httplib-subbuild\CMakeFiles\28ec18f9921e88b9fe3edb6c579ade36\httplib-populate-download.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\Alessandro\Desktop\P-Force_5\P-Force\build\_deps\httplib-subbuild\CMakeFiles\28ec18f9921e88b9fe3edb6c579ade36\httplib-populate-update.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\Alessandro\Desktop\P-Force_5\P-Force\build\_deps\httplib-subbuild\CMakeFiles\28ec18f9921e88b9fe3edb6c579ade36\httplib-populate-patch.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\Alessandro\Desktop\P-Force_5\P-Force\build\_deps\httplib-subbuild\CMakeFiles\28ec18f9921e88b9fe3edb6c579ade36\httplib-populate-configure.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\Alessandro\Desktop\P-Force_5\P-Force\build\_deps\httplib-subbuild\CMakeFiles\28ec18f9921e88b9fe3edb6c579ade36\httplib-populate-build.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\Alessandro\Desktop\P-Force_5\P-Force\build\_deps\httplib-subbuild\CMakeFiles\28ec18f9921e88b9fe3edb6c579ade36\httplib-populate-install.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\Alessandro\Desktop\P-Force_5\P-Force\build\_deps\httplib-subbuild\CMakeFiles\28ec18f9921e88b9fe3edb6c579ade36\httplib-populate-test.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\Alessandro\Desktop\P-Force_5\P-Force\build\_deps\httplib-subbuild\CMakeFiles\9df0bb86dd54cd7d415dc6e2608ce761\httplib-populate-complete.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\Alessandro\Desktop\P-Force_5\P-Force\build\_deps\httplib-subbuild\CMakeFiles\0b0a780404884545bf640380e6cfdf6c\httplib-populate.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\Alessandro\Desktop\P-Force_5\P-Force\build\_deps\httplib-subbuild\CMakeLists.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="C:\Users\Alessandro\Desktop\P-Force_5\P-Force\build\_deps\httplib-subbuild\CMakeFiles\httplib-populate" />
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="CMake Rules">
+      <UniqueIdentifier>{8B6AF94F-77F2-3DA5-BDAD-0ADAB08AA967}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

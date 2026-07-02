@@ -1,0 +1,205 @@
+/* =============================================================================
+   P-FORCE  |  pforce-theme.css
+   Sistema Dark/Light Mode — ridefinizione delle CSS custom properties già
+   usate da TUTTE le pagine del progetto (login, register, dashboard-*),
+   selezionate tramite l'attributo [data-theme] su <html>.
+
+   IMPORTANTE — ORDINE DI CARICAMENTO:
+   Questo file va incluso DOPO il <link> al CSS di pagina (dashboard-cliente.css,
+   login.css, ecc.), perché deve VINCERE la cascata sulle stesse variabili
+   già dichiarate in :root da quei file. Essendo le custom properties
+   "ultima dichiarazione vince" a parità di specificità, e [data-theme="light"]
+   ha specificità maggiore di :root nudo, l'ordine di import non sarebbe in
+   realtà strettamente necessario per la correttezza — ma viene mantenuto
+   per chiarezza di lettura e per evitare sorprese se in futuro qualche
+   selettore venisse reso più specifico.
+
+   Le variabili NON elencate qui (--font-sans, --space-*, --radius-*,
+   --transition-*, --sidebar-width, --topbar-height) sono identiche nei
+   due temi e restano quelle già definite nel CSS di pagina: qui si
+   ridefiniscono SOLO i colori, che sono l'unica parte che cambia fra
+   dark e light.
+   ============================================================================= */
+
+/* ── TEMA DARK (esplicito) ────────────────────────────────────────────────────
+   Ridondante coi valori già in :root dei CSS di pagina esistenti, ma
+   dichiarato qui per simmetria e per permettere un toggle "dark forzato"
+   anche su sistemi con prefers-color-scheme: light senza che l'utente
+   debba mai vedere differenze rispetto a oggi. */
+:root,
+:root[data-theme="dark"] {
+  --color-bg:          #0d0d0f;
+  --color-surface:     #141416;
+  --color-card:        #1a1a1d;
+  --color-card-2:      #202024;
+  --color-border:      rgba(255, 255, 255, 0.07);
+  --color-border-2:    rgba(255, 255, 255, 0.13);
+
+  --color-red:         #e5162a;
+  --color-red-hover:   #c8111f;
+  --color-red-glow:    rgba(229, 22, 42, 0.18);
+  --color-red-border:  rgba(229, 22, 42, 0.35);
+  --color-red-text:    #ff4d5e;
+
+  --color-text:        #f0eff2;
+  --color-text-2:      #9b9aa0;
+  --color-text-3:      #5c5b62;
+
+  --color-green:       #22c55e;
+  --color-green-text:  #4ade80;
+  --color-amber:       #f59e0b;
+  --color-amber-text:  #fbbf24;
+  --color-blue:        #3b82f6;
+  --color-blue-text:   #60a5fa;
+
+  /* Usata solo dal toggle stesso, vedi sezione TOGGLE più sotto. */
+  --color-shadow:      rgba(0, 0, 0, 0.35);
+}
+
+/* ── TEMA LIGHT ──────────────────────────────────────────────────────────────
+   Stessa identità "fitness premium": superfici chiare e neutre, rosso
+   brand invariato come accento (è il colore che rende P-Force riconoscibile
+   in entrambi i temi), testo quasi-nero per contrasto AA su sfondo chiaro.
+   I valori semantici (green/amber/blue) sono leggermente scuriti rispetto
+   al dark per mantenere un contrasto ≥ 4.5:1 su sfondo bianco/quasi-bianco
+   (i toni "neon" del tema dark risultano scarsamente leggibili su carta
+   chiara). */
+:root[data-theme="light"] {
+  --color-bg:          #f5f5f7;
+  --color-surface:     #ffffff;
+  --color-card:        #ffffff;
+  --color-card-2:      #f0f0f2;
+  --color-border:      rgba(0, 0, 0, 0.08);
+  --color-border-2:    rgba(0, 0, 0, 0.14);
+
+  --color-red:         #e5162a;
+  --color-red-hover:   #c8111f;
+  --color-red-glow:    rgba(229, 22, 42, 0.10);
+  --color-red-border:  rgba(229, 22, 42, 0.30);
+  --color-red-text:    #c8111f;
+
+  --color-text:        #19191c;
+  --color-text-2:      #57565d;
+  --color-text-3:      #8a8990;
+
+  --color-green:       #16a34a;
+  --color-green-text:  #15803d;
+  --color-amber:       #d97706;
+  --color-amber-text:  #b45309;
+  --color-blue:        #2563eb;
+  --color-blue-text:   #1d4ed8;
+
+  --color-shadow:      rgba(20, 20, 25, 0.12);
+}
+
+/* ── Transizione morbida fra temi ────────────────────────────────────────────
+   Applicata solo agli elementi che dipendono dalle custom properties di
+   colore (background/border/testo), per evitare di animare anche layout o
+   proprietà non correlate al tema (costoso e non necessario). La regola è
+   intenzionalmente ampia (universal selector) ma economica: solo proprietà
+   di colore sono interessate da transition, quindi il costo per elemento
+   è trascurabile anche su pagine con molti nodi. */
+*, *::before, *::after {
+  transition: background-color var(--transition-base),
+              border-color var(--transition-base),
+              color var(--transition-base),
+              box-shadow var(--transition-base);
+}
+
+/* Disattiva la transizione globale durante il cambio tema "a freddo"
+   (subito dopo il page load, gestito da theme-init.js): senza questa
+   regola, l'attributo data-theme impostato da theme-init.js prima del
+   paint potrebbe comunque innescare una transizione visibile sul primo
+   frame in alcuni browser. La classe viene rimossa da theme-toggle.js
+   un istante dopo il DOMContentLoaded. */
+.theme-transitions-disabled,
+.theme-transitions-disabled *,
+.theme-transitions-disabled *::before,
+.theme-transitions-disabled *::after {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+  }
+}
+
+
+/* =============================================================================
+   TOGGLE TEMA — switch a pillola con icona sole/luna
+   ============================================================================= */
+
+.theme-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 52px;
+  height: 28px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border-2);
+  background-color: var(--color-card-2);
+  cursor: pointer;
+  appearance: none;
+  flex-shrink: 0;
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--color-red);
+  outline-offset: 2px;
+}
+
+.theme-toggle__thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color: var(--color-red);
+  box-shadow: 0 2px 6px var(--color-shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  transition: transform var(--transition-base), background-color var(--transition-base);
+}
+
+/* Il pallino scorre a destra quando il tema attivo è "light" */
+:root[data-theme="light"] .theme-toggle__thumb {
+  transform: translateX(24px);
+}
+
+.theme-toggle__thumb svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* Icona luna visibile in dark (default), sole nascosto */
+.theme-toggle__icon--moon { display: block; }
+.theme-toggle__icon--sun  { display: none; }
+
+:root[data-theme="light"] .theme-toggle__icon--moon { display: none; }
+:root[data-theme="light"] .theme-toggle__icon--sun  { display: block; }
+
+/* ── Variante con etichetta testuale (per menu impostazioni/sidebar) ────────── */
+.theme-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: 10px 4px;
+}
+
+.theme-toggle-row__label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--color-text-2);
+}
+
+.theme-toggle-row__label svg {
+  color: var(--color-text-3);
+}

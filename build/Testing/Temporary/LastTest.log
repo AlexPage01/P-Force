@@ -1,0 +1,437 @@
+Start testing: Jul 02 17:42 ora legale Europa occidentale
+----------------------------------------------------------
+1/15 Testing: DatabaseIntegrationTest.BE01_ApreConnessioneEAttivaForeignKeys
+1/15 Test: DatabaseIntegrationTest.BE01_ApreConnessioneEAttivaForeignKeys
+Command: "C:/Users/Alessandro/Desktop/P-Force_5/P-Force/build/Debug/pforce_tests.exe" "--gtest_filter=DatabaseIntegrationTest.BE01_ApreConnessioneEAttivaForeignKeys" "--gtest_also_run_disabled_tests"
+Directory: C:/Users/Alessandro/Desktop/P-Force_5/P-Force
+"DatabaseIntegrationTest.BE01_ApreConnessioneEAttivaForeignKeys" start time: Jul 02 17:42 ora legale Europa occidentale
+Output:
+----------------------------------------------------------
+Running main() from C:\Users\Alessandro\Desktop\P-Force_5\P-Force\build\_deps\googletest-src\googletest\src\gtest_main.cc
+Note: Google Test filter = DatabaseIntegrationTest.BE01_ApreConnessioneEAttivaForeignKeys
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from DatabaseIntegrationTest
+[ RUN      ] DatabaseIntegrationTest.BE01_ApreConnessioneEAttivaForeignKeys
+[2026-07-02 17:42:41]  [INFO   ]  [DatabaseManager]  Database aperto  — detail: test_pforce_94.sqlite
+[2026-07-02 17:42:41]  [INFO   ]  [DatabaseManager]  PRAGMA applicati (foreign_keys, WAL, cache)
+[2026-07-02 17:42:41]  [INFO   ]  [DatabaseManager]  Schema caricato  — detail: database/pforce_schema_v2.sql
+[2026-07-02 17:42:41]  [INFO   ]  [DatabaseManager]  Database chiuso  — detail: test_pforce_94.sqlite
+[       OK ] DatabaseIntegrationTest.BE01_ApreConnessioneEAttivaForeignKeys (49 ms)
+[----------] 1 test from DatabaseIntegrationTest (49 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (49 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.06 sec
+----------------------------------------------------------
+Test Passed.
+"DatabaseIntegrationTest.BE01_ApreConnessioneEAttivaForeignKeys" end time: Jul 02 17:42 ora legale Europa occidentale
+"DatabaseIntegrationTest.BE01_ApreConnessioneEAttivaForeignKeys" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/15 Testing: DatabaseIntegrationTest.BE03_TriggerCodeMappaEmailGiaRegistrata
+2/15 Test: DatabaseIntegrationTest.BE03_TriggerCodeMappaEmailGiaRegistrata
+Command: "C:/Users/Alessandro/Desktop/P-Force_5/P-Force/build/Debug/pforce_tests.exe" "--gtest_filter=DatabaseIntegrationTest.BE03_TriggerCodeMappaEmailGiaRegistrata" "--gtest_also_run_disabled_tests"
+Directory: C:/Users/Alessandro/Desktop/P-Force_5/P-Force
+"DatabaseIntegrationTest.BE03_TriggerCodeMappaEmailGiaRegistrata" start time: Jul 02 17:42 ora legale Europa occidentale
+Output:
+----------------------------------------------------------
+Running main() from C:\Users\Alessandro\Desktop\P-Force_5\P-Force\build\_deps\googletest-src\googletest\src\gtest_main.cc
+Note: Google Test filter = DatabaseIntegrationTest.BE03_TriggerCodeMappaEmailGiaRegistrata
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from DatabaseIntegrationTest
+[ RUN      ] DatabaseIntegrationTest.BE03_TriggerCodeMappaEmailGiaRegistrata
+[2026-07-02 17:42:41]  [INFO   ]  [DatabaseManager]  Database aperto  — detail: test_pforce_114.sqlite
+[2026-07-02 17:42:41]  [INFO   ]  [DatabaseManager]  PRAGMA applicati (foreign_keys, WAL, cache)
+[2026-07-02 17:42:41]  [INFO   ]  [DatabaseManager]  Schema caricato  — detail: database/pforce_schema_v2.sql
+[2026-07-02 17:42:41]  [ERROR  ]  [DatabaseManager]  Errore SQLite in: execute: INSERT INTO utenti (nome, cognome, username, email, password_hash, ruolo) VALUES ('Test', 'Utente', ?, ?, 'x0000000000000000000000000000000', 'cliente')  — detail: EMAIL_GIA_REGISTRATA
+[2026-07-02 17:42:41]  [INFO   ]  [DatabaseManager]  Database chiuso  — detail: test_pforce_114.sqlite
+[       OK ] DatabaseIntegrationTest.BE03_TriggerCodeMappaEmailGiaRegistrata (50 ms)
+[----------] 1 test from DatabaseIntegrationTest (50 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (50 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.06 sec
+----------------------------------------------------------
+Test Passed.
+"DatabaseIntegrationTest.BE03_TriggerCodeMappaEmailGiaRegistrata" end time: Jul 02 17:42 ora legale Europa occidentale
+"DatabaseIntegrationTest.BE03_TriggerCodeMappaEmailGiaRegistrata" time elapsed: 00:00:00
+----------------------------------------------------------
+
+3/15 Testing: DatabaseIntegrationTest.DB01_EmailDuplicataCaseInsensitive
+3/15 Test: DatabaseIntegrationTest.DB01_EmailDuplicataCaseInsensitive
+Command: "C:/Users/Alessandro/Desktop/P-Force_5/P-Force/build/Debug/pforce_tests.exe" "--gtest_filter=DatabaseIntegrationTest.DB01_EmailDuplicataCaseInsensitive" "--gtest_also_run_disabled_tests"
+Directory: C:/Users/Alessandro/Desktop/P-Force_5/P-Force
+"DatabaseIntegrationTest.DB01_EmailDuplicataCaseInsensitive" start time: Jul 02 17:42 ora legale Europa occidentale
+Output:
+----------------------------------------------------------
+Running main() from C:\Users\Alessandro\Desktop\P-Force_5\P-Force\build\_deps\googletest-src\googletest\src\gtest_main.cc
+Note: Google Test filter = DatabaseIntegrationTest.DB01_EmailDuplicataCaseInsensitive
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from DatabaseIntegrationTest
+[ RUN      ] DatabaseIntegrationTest.DB01_EmailDuplicataCaseInsensitive
+[2026-07-02 17:42:41]  [INFO   ]  [DatabaseManager]  Database aperto  — detail: test_pforce_147.sqlite
+[2026-07-02 17:42:41]  [INFO   ]  [DatabaseManager]  PRAGMA applicati (foreign_keys, WAL, cache)
+[2026-07-02 17:42:41]  [INFO   ]  [DatabaseManager]  Schema caricato  — detail: database/pforce_schema_v2.sql
+[2026-07-02 17:42:41]  [ERROR  ]  [DatabaseManager]  Errore SQLite in: execute: INSERT INTO utenti (nome, cognome, username, email, password_hash, ruolo) VALUES ('Test', 'Utente', ?, ?, 'x0000000000000000000000000000000', 'cliente')  — detail: EMAIL_GIA_REGISTRATA
+[2026-07-02 17:42:41]  [INFO   ]  [DatabaseManager]  Database chiuso  — detail: test_pforce_147.sqlite
+[       OK ] DatabaseIntegrationTest.DB01_EmailDuplicataCaseInsensitive (49 ms)
+[----------] 1 test from DatabaseIntegrationTest (49 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (49 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.06 sec
+----------------------------------------------------------
+Test Passed.
+"DatabaseIntegrationTest.DB01_EmailDuplicataCaseInsensitive" end time: Jul 02 17:42 ora legale Europa occidentale
+"DatabaseIntegrationTest.DB01_EmailDuplicataCaseInsensitive" time elapsed: 00:00:00
+----------------------------------------------------------
+
+4/15 Testing: DatabaseIntegrationTest.DB05_MassaMagraNonSuperaPesoTotale
+4/15 Test: DatabaseIntegrationTest.DB05_MassaMagraNonSuperaPesoTotale
+Command: "C:/Users/Alessandro/Desktop/P-Force_5/P-Force/build/Debug/pforce_tests.exe" "--gtest_filter=DatabaseIntegrationTest.DB05_MassaMagraNonSuperaPesoTotale" "--gtest_also_run_disabled_tests"
+Directory: C:/Users/Alessandro/Desktop/P-Force_5/P-Force
+"DatabaseIntegrationTest.DB05_MassaMagraNonSuperaPesoTotale" start time: Jul 02 17:42 ora legale Europa occidentale
+Output:
+----------------------------------------------------------
+Running main() from C:\Users\Alessandro\Desktop\P-Force_5\P-Force\build\_deps\googletest-src\googletest\src\gtest_main.cc
+Note: Google Test filter = DatabaseIntegrationTest.DB05_MassaMagraNonSuperaPesoTotale
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from DatabaseIntegrationTest
+[ RUN      ] DatabaseIntegrationTest.DB05_MassaMagraNonSuperaPesoTotale
+[2026-07-02 17:42:41]  [INFO   ]  [DatabaseManager]  Database aperto  — detail: test_pforce_159.sqlite
+[2026-07-02 17:42:41]  [INFO   ]  [DatabaseManager]  PRAGMA applicati (foreign_keys, WAL, cache)
+[2026-07-02 17:42:41]  [INFO   ]  [DatabaseManager]  Schema caricato  — detail: database/pforce_schema_v2.sql
+[2026-07-02 17:42:41]  [ERROR  ]  [DatabaseManager]  Errore SQLite in: execute: INSERT INTO progressi (id_utente, peso_kg, massa_magra_kg) VALUES (?, ?, ?)  — detail: PROGRESSI_MASSA_MAGRA_SUPERA_PESO
+[2026-07-02 17:42:41]  [INFO   ]  [DatabaseManager]  Database chiuso  — detail: test_pforce_159.sqlite
+[       OK ] DatabaseIntegrationTest.DB05_MassaMagraNonSuperaPesoTotale (46 ms)
+[----------] 1 test from DatabaseIntegrationTest (46 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (47 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.06 sec
+----------------------------------------------------------
+Test Passed.
+"DatabaseIntegrationTest.DB05_MassaMagraNonSuperaPesoTotale" end time: Jul 02 17:42 ora legale Europa occidentale
+"DatabaseIntegrationTest.DB05_MassaMagraNonSuperaPesoTotale" time elapsed: 00:00:00
+----------------------------------------------------------
+
+5/15 Testing: DatabaseIntegrationTest.DB06_DataMisurazioneFuturaRifiutata
+5/15 Test: DatabaseIntegrationTest.DB06_DataMisurazioneFuturaRifiutata
+Command: "C:/Users/Alessandro/Desktop/P-Force_5/P-Force/build/Debug/pforce_tests.exe" "--gtest_filter=DatabaseIntegrationTest.DB06_DataMisurazioneFuturaRifiutata" "--gtest_also_run_disabled_tests"
+Directory: C:/Users/Alessandro/Desktop/P-Force_5/P-Force
+"DatabaseIntegrationTest.DB06_DataMisurazioneFuturaRifiutata" start time: Jul 02 17:42 ora legale Europa occidentale
+Output:
+----------------------------------------------------------
+Running main() from C:\Users\Alessandro\Desktop\P-Force_5\P-Force\build\_deps\googletest-src\googletest\src\gtest_main.cc
+Note: Google Test filter = DatabaseIntegrationTest.DB06_DataMisurazioneFuturaRifiutata
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from DatabaseIntegrationTest
+[ RUN      ] DatabaseIntegrationTest.DB06_DataMisurazioneFuturaRifiutata
+[2026-07-02 17:42:41]  [INFO   ]  [DatabaseManager]  Database aperto  — detail: test_pforce_175.sqlite
+[2026-07-02 17:42:41]  [INFO   ]  [DatabaseManager]  PRAGMA applicati (foreign_keys, WAL, cache)
+[2026-07-02 17:42:41]  [INFO   ]  [DatabaseManager]  Schema caricato  — detail: database/pforce_schema_v2.sql
+[2026-07-02 17:42:41]  [ERROR  ]  [DatabaseManager]  Errore SQLite in: execute: INSERT INTO progressi (id_utente, data_misura, peso_kg) VALUES (?, ?, ?)  — detail: PROGRESSI_DATA_FUTURA_NON_AMMESSA
+[2026-07-02 17:42:41]  [INFO   ]  [DatabaseManager]  Database chiuso  — detail: test_pforce_175.sqlite
+[       OK ] DatabaseIntegrationTest.DB06_DataMisurazioneFuturaRifiutata (48 ms)
+[----------] 1 test from DatabaseIntegrationTest (48 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (48 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.06 sec
+----------------------------------------------------------
+Test Passed.
+"DatabaseIntegrationTest.DB06_DataMisurazioneFuturaRifiutata" end time: Jul 02 17:42 ora legale Europa occidentale
+"DatabaseIntegrationTest.DB06_DataMisurazioneFuturaRifiutata" time elapsed: 00:00:00
+----------------------------------------------------------
+
+6/15 Testing: DatabaseIntegrationTest.DB10_BmiCalcolatoDalTriggerNonDaCpp
+6/15 Test: DatabaseIntegrationTest.DB10_BmiCalcolatoDalTriggerNonDaCpp
+Command: "C:/Users/Alessandro/Desktop/P-Force_5/P-Force/build/Debug/pforce_tests.exe" "--gtest_filter=DatabaseIntegrationTest.DB10_BmiCalcolatoDalTriggerNonDaCpp" "--gtest_also_run_disabled_tests"
+Directory: C:/Users/Alessandro/Desktop/P-Force_5/P-Force
+"DatabaseIntegrationTest.DB10_BmiCalcolatoDalTriggerNonDaCpp" start time: Jul 02 17:42 ora legale Europa occidentale
+Output:
+----------------------------------------------------------
+Running main() from C:\Users\Alessandro\Desktop\P-Force_5\P-Force\build\_deps\googletest-src\googletest\src\gtest_main.cc
+Note: Google Test filter = DatabaseIntegrationTest.DB10_BmiCalcolatoDalTriggerNonDaCpp
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from DatabaseIntegrationTest
+[ RUN      ] DatabaseIntegrationTest.DB10_BmiCalcolatoDalTriggerNonDaCpp
+[2026-07-02 17:42:41]  [INFO   ]  [DatabaseManager]  Database aperto  — detail: test_pforce_191.sqlite
+[2026-07-02 17:42:41]  [INFO   ]  [DatabaseManager]  PRAGMA applicati (foreign_keys, WAL, cache)
+[2026-07-02 17:42:42]  [INFO   ]  [DatabaseManager]  Schema caricato  — detail: database/pforce_schema_v2.sql
+[2026-07-02 17:42:42]  [INFO   ]  [DatabaseManager]  Database chiuso  — detail: test_pforce_191.sqlite
+[       OK ] DatabaseIntegrationTest.DB10_BmiCalcolatoDalTriggerNonDaCpp (49 ms)
+[----------] 1 test from DatabaseIntegrationTest (49 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (49 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.06 sec
+----------------------------------------------------------
+Test Passed.
+"DatabaseIntegrationTest.DB10_BmiCalcolatoDalTriggerNonDaCpp" end time: Jul 02 17:42 ora legale Europa occidentale
+"DatabaseIntegrationTest.DB10_BmiCalcolatoDalTriggerNonDaCpp" time elapsed: 00:00:00
+----------------------------------------------------------
+
+7/15 Testing: DatabaseManagerStandalone.BE02_PathNonValidoLanciaEccezionePulita
+7/15 Test: DatabaseManagerStandalone.BE02_PathNonValidoLanciaEccezionePulita
+Command: "C:/Users/Alessandro/Desktop/P-Force_5/P-Force/build/Debug/pforce_tests.exe" "--gtest_filter=DatabaseManagerStandalone.BE02_PathNonValidoLanciaEccezionePulita" "--gtest_also_run_disabled_tests"
+Directory: C:/Users/Alessandro/Desktop/P-Force_5/P-Force
+"DatabaseManagerStandalone.BE02_PathNonValidoLanciaEccezionePulita" start time: Jul 02 17:42 ora legale Europa occidentale
+Output:
+----------------------------------------------------------
+Running main() from C:\Users\Alessandro\Desktop\P-Force_5\P-Force\build\_deps\googletest-src\googletest\src\gtest_main.cc
+Note: Google Test filter = DatabaseManagerStandalone.BE02_PathNonValidoLanciaEccezionePulita
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from DatabaseManagerStandalone
+[ RUN      ] DatabaseManagerStandalone.BE02_PathNonValidoLanciaEccezionePulita
+[2026-07-02 17:42:42]  [ERROR  ]  [DatabaseManager]  Apertura database fallita  — detail: unable to open database file
+[       OK ] DatabaseManagerStandalone.BE02_PathNonValidoLanciaEccezionePulita (1 ms)
+[----------] 1 test from DatabaseManagerStandalone (1 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (1 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"DatabaseManagerStandalone.BE02_PathNonValidoLanciaEccezionePulita" end time: Jul 02 17:42 ora legale Europa occidentale
+"DatabaseManagerStandalone.BE02_PathNonValidoLanciaEccezionePulita" time elapsed: 00:00:00
+----------------------------------------------------------
+
+8/15 Testing: ValidatorStandalone.BE04_RifiutaEmailVuotaSenzaQueryDb
+8/15 Test: ValidatorStandalone.BE04_RifiutaEmailVuotaSenzaQueryDb
+Command: "C:/Users/Alessandro/Desktop/P-Force_5/P-Force/build/Debug/pforce_tests.exe" "--gtest_filter=ValidatorStandalone.BE04_RifiutaEmailVuotaSenzaQueryDb" "--gtest_also_run_disabled_tests"
+Directory: C:/Users/Alessandro/Desktop/P-Force_5/P-Force
+"ValidatorStandalone.BE04_RifiutaEmailVuotaSenzaQueryDb" start time: Jul 02 17:42 ora legale Europa occidentale
+Output:
+----------------------------------------------------------
+Running main() from C:\Users\Alessandro\Desktop\P-Force_5\P-Force\build\_deps\googletest-src\googletest\src\gtest_main.cc
+Note: Google Test filter = ValidatorStandalone.BE04_RifiutaEmailVuotaSenzaQueryDb
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from ValidatorStandalone
+[ RUN      ] ValidatorStandalone.BE04_RifiutaEmailVuotaSenzaQueryDb
+[       OK ] ValidatorStandalone.BE04_RifiutaEmailVuotaSenzaQueryDb (0 ms)
+[----------] 1 test from ValidatorStandalone (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"ValidatorStandalone.BE04_RifiutaEmailVuotaSenzaQueryDb" end time: Jul 02 17:42 ora legale Europa occidentale
+"ValidatorStandalone.BE04_RifiutaEmailVuotaSenzaQueryDb" time elapsed: 00:00:00
+----------------------------------------------------------
+
+9/15 Testing: PasswordHasher.HashIsSaltedAndNonDeterministic
+9/15 Test: PasswordHasher.HashIsSaltedAndNonDeterministic
+Command: "C:/Users/Alessandro/Desktop/P-Force_5/P-Force/build/Debug/pforce_tests.exe" "--gtest_filter=PasswordHasher.HashIsSaltedAndNonDeterministic" "--gtest_also_run_disabled_tests"
+Directory: C:/Users/Alessandro/Desktop/P-Force_5/P-Force
+"PasswordHasher.HashIsSaltedAndNonDeterministic" start time: Jul 02 17:42 ora legale Europa occidentale
+Output:
+----------------------------------------------------------
+Running main() from C:\Users\Alessandro\Desktop\P-Force_5\P-Force\build\_deps\googletest-src\googletest\src\gtest_main.cc
+Note: Google Test filter = PasswordHasher.HashIsSaltedAndNonDeterministic
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from PasswordHasher
+[ RUN      ] PasswordHasher.HashIsSaltedAndNonDeterministic
+[       OK ] PasswordHasher.HashIsSaltedAndNonDeterministic (724 ms)
+[----------] 1 test from PasswordHasher (724 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (724 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.74 sec
+----------------------------------------------------------
+Test Passed.
+"PasswordHasher.HashIsSaltedAndNonDeterministic" end time: Jul 02 17:42 ora legale Europa occidentale
+"PasswordHasher.HashIsSaltedAndNonDeterministic" time elapsed: 00:00:00
+----------------------------------------------------------
+
+10/15 Testing: PasswordHasher.SerializeFormatIsWellFormed
+10/15 Test: PasswordHasher.SerializeFormatIsWellFormed
+Command: "C:/Users/Alessandro/Desktop/P-Force_5/P-Force/build/Debug/pforce_tests.exe" "--gtest_filter=PasswordHasher.SerializeFormatIsWellFormed" "--gtest_also_run_disabled_tests"
+Directory: C:/Users/Alessandro/Desktop/P-Force_5/P-Force
+"PasswordHasher.SerializeFormatIsWellFormed" start time: Jul 02 17:42 ora legale Europa occidentale
+Output:
+----------------------------------------------------------
+Running main() from C:\Users\Alessandro\Desktop\P-Force_5\P-Force\build\_deps\googletest-src\googletest\src\gtest_main.cc
+Note: Google Test filter = PasswordHasher.SerializeFormatIsWellFormed
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from PasswordHasher
+[ RUN      ] PasswordHasher.SerializeFormatIsWellFormed
+[       OK ] PasswordHasher.SerializeFormatIsWellFormed (358 ms)
+[----------] 1 test from PasswordHasher (358 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (359 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.37 sec
+----------------------------------------------------------
+Test Passed.
+"PasswordHasher.SerializeFormatIsWellFormed" end time: Jul 02 17:42 ora legale Europa occidentale
+"PasswordHasher.SerializeFormatIsWellFormed" time elapsed: 00:00:00
+----------------------------------------------------------
+
+11/15 Testing: PasswordHasher.VerifySucceedsWithCorrectPassword
+11/15 Test: PasswordHasher.VerifySucceedsWithCorrectPassword
+Command: "C:/Users/Alessandro/Desktop/P-Force_5/P-Force/build/Debug/pforce_tests.exe" "--gtest_filter=PasswordHasher.VerifySucceedsWithCorrectPassword" "--gtest_also_run_disabled_tests"
+Directory: C:/Users/Alessandro/Desktop/P-Force_5/P-Force
+"PasswordHasher.VerifySucceedsWithCorrectPassword" start time: Jul 02 17:42 ora legale Europa occidentale
+Output:
+----------------------------------------------------------
+Running main() from C:\Users\Alessandro\Desktop\P-Force_5\P-Force\build\_deps\googletest-src\googletest\src\gtest_main.cc
+Note: Google Test filter = PasswordHasher.VerifySucceedsWithCorrectPassword
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from PasswordHasher
+[ RUN      ] PasswordHasher.VerifySucceedsWithCorrectPassword
+[       OK ] PasswordHasher.VerifySucceedsWithCorrectPassword (726 ms)
+[----------] 1 test from PasswordHasher (726 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (726 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.74 sec
+----------------------------------------------------------
+Test Passed.
+"PasswordHasher.VerifySucceedsWithCorrectPassword" end time: Jul 02 17:42 ora legale Europa occidentale
+"PasswordHasher.VerifySucceedsWithCorrectPassword" time elapsed: 00:00:00
+----------------------------------------------------------
+
+12/15 Testing: PasswordHasher.VerifyFailsWithWrongPassword
+12/15 Test: PasswordHasher.VerifyFailsWithWrongPassword
+Command: "C:/Users/Alessandro/Desktop/P-Force_5/P-Force/build/Debug/pforce_tests.exe" "--gtest_filter=PasswordHasher.VerifyFailsWithWrongPassword" "--gtest_also_run_disabled_tests"
+Directory: C:/Users/Alessandro/Desktop/P-Force_5/P-Force
+"PasswordHasher.VerifyFailsWithWrongPassword" start time: Jul 02 17:42 ora legale Europa occidentale
+Output:
+----------------------------------------------------------
+Running main() from C:\Users\Alessandro\Desktop\P-Force_5\P-Force\build\_deps\googletest-src\googletest\src\gtest_main.cc
+Note: Google Test filter = PasswordHasher.VerifyFailsWithWrongPassword
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from PasswordHasher
+[ RUN      ] PasswordHasher.VerifyFailsWithWrongPassword
+[       OK ] PasswordHasher.VerifyFailsWithWrongPassword (721 ms)
+[----------] 1 test from PasswordHasher (721 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (721 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.73 sec
+----------------------------------------------------------
+Test Passed.
+"PasswordHasher.VerifyFailsWithWrongPassword" end time: Jul 02 17:42 ora legale Europa occidentale
+"PasswordHasher.VerifyFailsWithWrongPassword" time elapsed: 00:00:00
+----------------------------------------------------------
+
+13/15 Testing: PasswordHasher.NeedsRehashFalseOnFreshHash
+13/15 Test: PasswordHasher.NeedsRehashFalseOnFreshHash
+Command: "C:/Users/Alessandro/Desktop/P-Force_5/P-Force/build/Debug/pforce_tests.exe" "--gtest_filter=PasswordHasher.NeedsRehashFalseOnFreshHash" "--gtest_also_run_disabled_tests"
+Directory: C:/Users/Alessandro/Desktop/P-Force_5/P-Force
+"PasswordHasher.NeedsRehashFalseOnFreshHash" start time: Jul 02 17:42 ora legale Europa occidentale
+Output:
+----------------------------------------------------------
+Running main() from C:\Users\Alessandro\Desktop\P-Force_5\P-Force\build\_deps\googletest-src\googletest\src\gtest_main.cc
+Note: Google Test filter = PasswordHasher.NeedsRehashFalseOnFreshHash
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from PasswordHasher
+[ RUN      ] PasswordHasher.NeedsRehashFalseOnFreshHash
+[       OK ] PasswordHasher.NeedsRehashFalseOnFreshHash (364 ms)
+[----------] 1 test from PasswordHasher (364 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (364 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.38 sec
+----------------------------------------------------------
+Test Passed.
+"PasswordHasher.NeedsRehashFalseOnFreshHash" end time: Jul 02 17:42 ora legale Europa occidentale
+"PasswordHasher.NeedsRehashFalseOnFreshHash" time elapsed: 00:00:00
+----------------------------------------------------------
+
+14/15 Testing: PasswordHasher.NeedsRehashTrueOnOutdatedIterations
+14/15 Test: PasswordHasher.NeedsRehashTrueOnOutdatedIterations
+Command: "C:/Users/Alessandro/Desktop/P-Force_5/P-Force/build/Debug/pforce_tests.exe" "--gtest_filter=PasswordHasher.NeedsRehashTrueOnOutdatedIterations" "--gtest_also_run_disabled_tests"
+Directory: C:/Users/Alessandro/Desktop/P-Force_5/P-Force
+"PasswordHasher.NeedsRehashTrueOnOutdatedIterations" start time: Jul 02 17:42 ora legale Europa occidentale
+Output:
+----------------------------------------------------------
+Running main() from C:\Users\Alessandro\Desktop\P-Force_5\P-Force\build\_deps\googletest-src\googletest\src\gtest_main.cc
+Note: Google Test filter = PasswordHasher.NeedsRehashTrueOnOutdatedIterations
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from PasswordHasher
+[ RUN      ] PasswordHasher.NeedsRehashTrueOnOutdatedIterations
+[       OK ] PasswordHasher.NeedsRehashTrueOnOutdatedIterations (363 ms)
+[----------] 1 test from PasswordHasher (363 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (363 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.38 sec
+----------------------------------------------------------
+Test Passed.
+"PasswordHasher.NeedsRehashTrueOnOutdatedIterations" end time: Jul 02 17:42 ora legale Europa occidentale
+"PasswordHasher.NeedsRehashTrueOnOutdatedIterations" time elapsed: 00:00:00
+----------------------------------------------------------
+
+15/15 Testing: PasswordHasher.VerifyThrowsOnCorruptedHash
+15/15 Test: PasswordHasher.VerifyThrowsOnCorruptedHash
+Command: "C:/Users/Alessandro/Desktop/P-Force_5/P-Force/build/Debug/pforce_tests.exe" "--gtest_filter=PasswordHasher.VerifyThrowsOnCorruptedHash" "--gtest_also_run_disabled_tests"
+Directory: C:/Users/Alessandro/Desktop/P-Force_5/P-Force
+"PasswordHasher.VerifyThrowsOnCorruptedHash" start time: Jul 02 17:42 ora legale Europa occidentale
+Output:
+----------------------------------------------------------
+Running main() from C:\Users\Alessandro\Desktop\P-Force_5\P-Force\build\_deps\googletest-src\googletest\src\gtest_main.cc
+Note: Google Test filter = PasswordHasher.VerifyThrowsOnCorruptedHash
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from PasswordHasher
+[ RUN      ] PasswordHasher.VerifyThrowsOnCorruptedHash
+[       OK ] PasswordHasher.VerifyThrowsOnCorruptedHash (0 ms)
+[----------] 1 test from PasswordHasher (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"PasswordHasher.VerifyThrowsOnCorruptedHash" end time: Jul 02 17:42 ora legale Europa occidentale
+"PasswordHasher.VerifyThrowsOnCorruptedHash" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Jul 02 17:42 ora legale Europa occidentale

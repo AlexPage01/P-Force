@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>P-Force — Dashboard Admin</title>
+  <link rel="stylesheet" href="dashboard-admin.css" />
+</head>
+<body>
+
+  <div class="app-shell">
+
+    <!-- =====================================================================
+         SIDEBAR
+    ====================================================================== -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar__logo">
+        <span class="sidebar__logo-mark">P</span>
+        <span class="sidebar__logo-name">P-Force</span>
+      </div>
+
+      <div class="scope-badge" title="Ruolo Admin: scaffold per la versione 2.0, fuori scope per la v1.0 universitaria">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        v2.0 — EXT-09
+      </div>
+
+      <nav class="sidebar__nav" aria-label="Navigazione principale">
+        <div class="nav-section-label">Amministrazione</div>
+
+        <button class="nav-item nav-item--active" data-section="overview" type="button">
+          <svg class="nav-item__icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+          Dashboard
+        </button>
+
+        <button class="nav-item" data-section="utenti" type="button">
+          <svg class="nav-item__icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Gestione utenti
+          <span class="nav-item__badge">142</span>
+        </button>
+
+        <button class="nav-item" data-section="contenuti" type="button">
+          <svg class="nav-item__icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Contenuti pubblici
+        </button>
+
+        <button class="nav-item" data-section="feedback" type="button">
+          <svg class="nav-item__icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Feedback
+        </button>
+
+        <button class="nav-item" data-section="log" type="button">
+          <svg class="nav-item__icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Log sistema
+        </button>
+
+        <button class="nav-item" data-section="statistiche" type="button">
+          <svg class="nav-item__icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Statistiche
+        </button>
+
+        <div class="nav-divider"></div>
+        <div class="nav-section-label">Account</div>
+
+        <button class="nav-item" data-section="profilo" type="button">
+          <svg class="nav-item__icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Profilo
+        </button>
+
+        <a class="nav-item" href="login.html">
+          <svg class="nav-item__icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Esci
+        </a>
+      </nav>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- =====================================================================
+         MAIN
+    ====================================================================== -->
+    <div class="main-wrap">
+
+      <header class="topbar">
+        <button class="topbar__menu-btn" id="menuBtn" aria-label="Apri menu" aria-expanded="false">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+
+        <div class="topbar__greeting">
+          <div class="topbar__greeting-title">Pannello di controllo — <span id="userName">Admin</span></div>
+          <div class="topbar__greeting-date" id="todayDate">Lunedì 29 giugno 2026</div>
+        </div>
+
+        <div class="topbar__actions">
+          <span class="privilege-pill" id="privilegePill" title="Livello di privilegio amministrativo">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Livello 3 — Super Admin
+          </span>
+          <button class="icon-btn" id="notifBtn" aria-label="Notifiche" aria-haspopup="true" aria-expanded="false">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="icon-btn__dot" id="notifDot"></span>
+          </button>
+          <div class="avatar" id="userAvatar">AD</div>
+        </div>
+      </header>
+
+      <main class="content">
+
+        <!-- Banner scope (visibile su tutte le sezioni, info architetturale) -->
+        <div class="scope-banner">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <span>Il ruolo Admin è <strong>fuori scope per la v1.0</strong> universitaria (documentato come <strong>EXT-09</strong>). Questa interfaccia è lo scaffold production-ready per la v2.0, coerente con la classe <code>Admin</code> già presente nel modello OOP.</span>
+          <button class="scope-banner__close" id="closeScopeBanner" aria-label="Chiudi avviso" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <!-- =================================================================
+             OVERVIEW — KPI globali piattaforma
+        ================================================================== -->
+        <section class="page-section page-section--active" id="section-overview" aria-labelledby="overviewTitle">
+          <div class="section-head">
+            <div>
+              <h1 class="section-head__title" id="overviewTitle">Dashboard</h1>
+              <p class="section-head__subtitle">Statistiche globali e stato generale della piattaforma P-Force.</p>
+            </div>
+            <select class="select" id="statsRange" aria-label="Intervallo statistiche">
+              <option value="7">Ultimi 7 giorni</option>
+              <option value="30" selected>Ultimi 30 giorni</option>
+              <option value="90">Ultimi 90 giorni</option>
+            </select>
+          </div>
+
+          <!-- KPI conteggio utenti -->
+          <div class="kpi-grid kpi-grid--5">
+            <div class="kpi-card kpi-card--red">
+              <div class="kpi-card__label">Utenti totali</div>
+              <div class="kpi-card__value">142</div>
+              <div class="kpi-card__sub">+9 questo mese</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-card__label">Clienti attivi</div>
+              <div class="kpi-card__value">118</div>
+              <div class="kpi-card__sub">83% del totale</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-card__label">Trainer attivi</div>
+              <div class="kpi-card__value">14</div>
+              <div class="kpi-card__sub">10% del totale</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-card__label">Nutrizionisti attivi</div>
+              <div class="kpi-card__value">8</div>
+              <div class="kpi-card__sub">6% del totale</div>
+            </div>
+            <div class="kpi-card kpi-card--amber">
+              <div class="kpi-card__label">Account disabilitati</div>
+              <div class="kpi-card__value">2</div>
+              <div class="kpi-card__sub">1.4% del totale</div>
+            </div>
+          </div>
+
+          <!-- KPI attività -->
+          <div class="kpi-grid kpi-grid--4">
+            <div class="kpi-card kpi-card--green">
+              <div class="kpi-card__label">Sessioni ultimi 7gg</div>
+              <div class="kpi-card__value">486</div>
+              <div class="kpi-card__sub kpi-card__sub--positive">+12% vs sett. scorsa</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-card__label">Nuove reg. (30gg)</div>
+              <div class="kpi-card__value">23</div>
+              <div class="kpi-card__sub">media 0.77/giorno</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-card__label">Programmi pubblici</div>
+              <div class="kpi-card__value">31</div>
+              <div class="kpi-card__sub">12 trainer attivi</div>
+            </div>
+            <div class="kpi-card kpi-card--amber">
+              <div class="kpi-card__label">Rating medio piattaforma</div>
+              <div class="kpi-card__value">4.6<span class="kpi-card__unit">/5</span></div>
+              <div class="kpi-card__sub">187 recensioni</div>
+            </div>
+          </div>
+
+          <div class="two-col-grid">
+            <!-- Distribuzione utenti per ruolo -->
+            <article class="card">
+              <div class="card__header card__header--simple">
+                <h2 class="card__title">Distribuzione utenti per ruolo</h2>
+              </div>
+              <div class="macro-row">
+                <div class="donut" aria-hidden="true">
+                  <svg viewBox="0 0 56 56" width="72" height="72">
+                    <circle cx="28" cy="28" r="22" fill="none" stroke="var(--color-card-2)" stroke-width="9"/>
+                    <circle cx="28" cy="28" r="22" fill="none" stroke="var(--color-red)" stroke-width="9" stroke-dasharray="115.3 23.8" stroke-dashoffset="0" transform="rotate(-90 28 28)"/>
+                    <circle cx="28" cy="28" r="22" fill="none" stroke="var(--color-blue)" stroke-width="9" stroke-dasharray="13.7 125.4" stroke-dashoffset="-115.3" transform="rotate(-90 28 28)"/>
+                    <circle cx="28" cy="28" r="22" fill="none" stroke="var(--color-amber)" stroke-width="9" stroke-dasharray="7.8 131.3" stroke-dashoffset="-129" transform="rotate(-90 28 28)"/>
+                  </svg>
+                </div>
+                <ul class="macro-legend" role="list">
+                  <li><span class="macro-legend__dot" style="background: var(--color-red)"></span>Clienti — 118 (83%)</li>
+                  <li><span class="macro-legend__dot" style="background: var(--color-blue)"></span>Trainer — 14 (10%)</li>
+                  <li><span class="macro-legend__dot" style="background: var(--color-amber)"></span>Nutrizionisti — 8 (6%)</li>
+                </ul>
+              </div>
+            </article>
+
+            <!-- Sessioni per fascia oraria -->
+            <article class="card">
+              <div class="card__header card__header--simple">
+                <h2 class="card__title">Sessioni per fascia oraria</h2>
+              </div>
+              <div class="bar-chart" role="img" aria-label="Distribuzione sessioni nelle fasce orarie, picco 18-20">
+                <div class="bar-chart__bar" style="--h: 15%; --c: var(--color-card-2)"></div>
+                <div class="bar-chart__bar" style="--h: 10%; --c: var(--color-card-2)"></div>
+                <div class="bar-chart__bar" style="--h: 25%; --c: var(--color-amber)"></div>
+                <div class="bar-chart__bar" style="--h: 45%; --c: var(--color-amber)"></div>
+                <div class="bar-chart__bar" style="--h: 35%; --c: var(--color-amber)"></div>
+                <div class="bar-chart__bar" style="--h: 55%; --c: var(--color-red)"></div>
+                <div class="bar-chart__bar" style="--h: 90%; --c: var(--color-red)"></div>
+                <div class="bar-chart__bar" style="--h: 100%; --c: var(--color-red)"></div>
+                <div class="bar-chart__bar" style="--h: 70%; --c: var(--color-red)"></div>
+                <div class="bar-chart__bar" style="--h: 40%; --c: var(--color-amber)"></div>
+                <div class="bar-chart__bar" style="--h: 20%; --c: var(--color-card-2)"></div>
+                <div class="bar-chart__bar" style="--h: 8%; --c: var(--color-card-2)"></div>
+              </div>
+              <div class="hour-labels"><span>6</span><span>8</span><span>10</span><span>12</span><span>14</span><span>16</span><span>18</span><span>20</span><span>22</span><span>0</span><span>2</span><span>4</span></div>
+              <p class="bar-chart__caption">Picco di utilizzo: <strong class="text-green">18:00–20:00</strong></p>
+            </article>
+          </div>
+
+          <!-- Top programmi -->
+          <article class="card" style="margin-top: var(--space-md)">
+            <div class="card__header card__header--simple">
+              <h2 class="card__title">Top programmi e piani per rating</h2>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Contenuto</th><th>Tipo</th><th>Autore</th><th>Rating</th><th>Assegnazioni</th></tr></thead>
+                <tbody>
+                  <tr><td>Full Body 3x</td><td><span class="badge badge--blue">Programma</span></td><td>Marco Ferretti</td><td>★ 4.9</td><td>6</td></tr>
+                  <tr><td>Piano Massa 3500kcal</td><td><span class="badge badge--green">Piano</span></td><td>Sara Bianchi</td><td>★ 4.8</td><td>5</td></tr>
+                  <tr><td>Dimagrimento Total</td><td><span class="badge badge--blue">Programma</span></td><td>Marco Ferretti</td><td>★ 4.6</td><td>3</td></tr>
+                  <tr><td>Deficit 1600kcal</td><td><span class="badge badge--green">Piano</span></td><td>Sara Bianchi</td><td>★ 4.5</td><td>2</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- =================================================================
+             SEZIONE: GESTIONE UTENTI
+        ================================================================== -->
+        <section class="page-section" id="section-utenti" aria-labelledby="utentiTitle" hidden>
+          <div class="section-head">
+            <div>
+              <h1 class="section-head__title" id="utentiTitle">Gestione utenti</h1>
+              <p class="section-head__subtitle">Visualizza, filtra e gestisci gli account della piattaforma.</p>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="search-wrap">
+              <svg class="search-wrap__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input class="search-input" type="search" id="userSearch" placeholder="Cerca per nome o email…" aria-label="Cerca utente" />
+            </div>
+            <select class="select" id="filterRuolo" aria-label="Filtra per ruolo">
+              <option value="">Tutti i ruoli</option>
+              <option value="cliente">Cliente</option>
+              <option value="trainer">Trainer</option>
+              <option value="nutrizionista">Nutrizionista</option>
+            </select>
+            <select class="select" id="filterStato" aria-label="Filtra per stato">
+              <option value="">Tutti gli stati</option>
+              <option value="attivo">Attivi</option>
+              <option value="disabilitato">Disabilitati</option>
+            </select>
+          </div>
+
+          <article class="card card--flush">
+            <div class="table-wrap">
+              <table class="data-table" id="usersTable">
+                <thead>
+                  <tr>
+                    <th>Utente</th>
+                    <th>Ruolo</th>
+                    <th>Registrato</th>
+                    <th>Ultimo accesso</th>
+                    <th>Stato</th>
+                    <th class="data-table__actions-col"></th>
+                  </tr>
+                </thead>
+                <tbody id="usersTableBody">
+                  <tr data-user-id="42" data-ruolo="trainer" data-stato="attivo" data-nome="marco bianchi">
+                    <td>
+                      <div class="cell-user">
+                        <div class="avatar avatar--sm">MB</div>
+                        <div><span class="cell-user__name">Marco Bianchi</span><span class="cell-user__email">marco@pforce.it</span></div>
+                      </div>
+                    </td>
+                    <td><span class="badge badge--blue">Trainer</span></td>
+                    <td class="text-muted">12 gen 2025</td>
+                    <td class="text-muted">Ieri</td>
+                    <td><span class="badge badge--green"><span class="badge__dot"></span>Attivo</span></td>
+                    <td><button class="btn btn--secondary btn--xs" data-open-user="42" type="button">Scheda</button></td>
+                  </tr>
+                  <tr data-user-id="17" data-ruolo="cliente" data-stato="attivo" data-nome="mario rossi">
+                    <td>
+                      <div class="cell-user">
+                        <div class="avatar avatar--sm">MR</div>
+                        <div><span class="cell-user__name">Mario Rossi</span><span class="cell-user__email">mario.rossi@esempio.it</span></div>
+                      </div>
+                    </td>
+                    <td><span class="badge badge--gray">Cliente</span></td>
+                    <td class="text-muted">3 mar 2026</td>
+                    <td class="text-muted">Oggi</td>
+                    <td><span class="badge badge--green"><span class="badge__dot"></span>Attivo</span></td>
+                    <td><button class="btn btn--secondary btn--xs" data-open-user="17" type="button">Scheda</button></td>
+                  </tr>
+                  <tr data-user-id="8" data-ruolo="nutrizionista" data-stato="attivo" data-nome="sara bianchi">
+                    <td>
+                      <div class="cell-user">
+                        <div class="avatar avatar--sm">SB</div>
+                        <div><span class="cell-user__name">Sara Bianchi</span><span class="cell-user__email">sara.bianchi@pforce.it</span></div>
+                      </div>
+                    </td>
+                    <td><span class="badge badge--amber">Nutrizionista</span></td>
+                    <td class="text-muted">28 nov 2024</td>
+                    <td class="text-muted">2 ore fa</td>
+                    <td><span class="badge badge--green"><span class="badge__dot"></span>Attivo</span></td>
+                    <td><button class="btn btn--secondary btn--xs" data-open-user="8" type="button">Scheda</button></td>
+                  </tr>
+                  <tr data-user-id="63" data-ruolo="cliente" data-stato="disabilitato" data-nome="elena conti">
+                    <td>
+                      <div class="cell-user">
+                        <div class="avatar avatar--sm">EC</div>
+                        <div><span class="cell-user__name">Elena Conti</span><span class="cell-user__email">elena.conti@esempio.it</span></div>
+                      </div>
+                    </td>
+                    <td><span class="badge badge--gray">Cliente</span></td>
+                    <td class="text-muted">15 set 2025</td>
+                    <td class="text-muted">22 giorni fa</td>
+                    <td><span class="badge badge--red-soft"><span class="badge__dot"></span>Disabilitato</span></td>
+                    <td><button class="btn btn--secondary btn--xs" data-open-user="63" type="button">Scheda</button></td>
+                  </tr>
+                  <tr data-user-id="91" data-ruolo="cliente" data-stato="attivo" data-nome="chiara russo">
+                    <td>
+                      <div class="cell-user">
+                        <div class="avatar avatar--sm">CR</div>
+                        <div><span class="cell-user__name">Chiara Russo</span><span class="cell-user__email">chiara.russo@esempio.it</span></div>
+                      </div>
+                    </td>
+                    <td><span class="badge badge--gray">Cliente</span></td>
+                    <td class="text-muted">26 giu 2026</td>
+                    <td class="text-muted">Mai effettuato</td>
+                    <td><span class="badge badge--green"><span class="badge__dot"></span>Attivo</span></td>
+                    <td><button class="btn btn--secondary btn--xs" data-open-user="91" type="button">Scheda</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="empty-state" id="noResultsRow" hidden>Nessun utente corrisponde alla ricerca.</p>
+          </article>
+        </section>
+
+        <!-- =================================================================
+             SEZIONE: SCHEDA UTENTE
+        ================================================================== -->
+        <section class="page-section" id="section-scheda-utente" aria-labelledby="schedaUtenteTitle" hidden>
+          <button class="back-link" id="backToUtenti" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            Torna agli utenti
+          </button>
+
+          <div class="section-head">
+            <div class="client-header">
+              <div class="avatar avatar--lg" id="userDetailAvatar">MB</div>
+              <div>
+                <h1 class="section-head__title" id="schedaUtenteTitle">Marco Bianchi</h1>
+                <p class="section-head__subtitle" id="userDetailMeta">
+                  ID: <span id="userDetailId">42</span> · <span id="userDetailEmail">marco@pforce.it</span>
+                </p>
+              </div>
+            </div>
+            <span class="badge badge--green badge--lg" id="userDetailStatus"><span class="badge__dot"></span>Attivo</span>
+          </div>
+
+          <div class="kpi-grid kpi-grid--4">
+            <div class="kpi-card">
+              <div class="kpi-card__label">Ruolo</div>
+              <div class="kpi-card__value kpi-card__value--text" id="userDetailRole">Trainer</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-card__label">Registrato il</div>
+              <div class="kpi-card__value kpi-card__value--text" id="userDetailRegDate">12/01/2025</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-card__label">Ultimo accesso</div>
+              <div class="kpi-card__value kpi-card__value--text" id="userDetailLastLogin">Ieri</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-card__label" id="userDetailExtraLabel">Programmi creati</div>
+              <div class="kpi-card__value" id="userDetailExtraValue">8</div>
+              <div class="kpi-card__sub" id="userDetailExtraSub">12 clienti assegnati</div>
+            </div>
+          </div>
+
+          <!-- Guardrail attivo: assegnazioni in corso -->
+          <div class="alert alert--warning" id="activeAssignmentsWarning">
+            <svg class="alert__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <span>Non puoi disabilitare un account con assegnazioni attive senza prima trasferirle o chiuderle.</span>
+          </div>
+
+          <!-- Azioni amministrative -->
+          <article class="card">
+            <div class="card__header card__header--simple">
+              <h2 class="card__title">Azioni amministrative</h2>
+              <span class="privilege-note">Richiede privilegio livello 2+</span>
+            </div>
+
+            <div class="admin-actions">
+              <div class="admin-action">
+                <div class="admin-action__info">
+                  <span class="admin-action__name">Modifica ruolo</span>
+                  <span class="admin-action__desc">Cambia il ruolo dell'utente (cliente / trainer / nutrizionista)</span>
+                </div>
+                <select class="select" id="changeRoleSelect">
+                  <option value="cliente">Cliente</option>
+                  <option value="trainer" selected>Trainer</option>
+                  <option value="nutrizionista">Nutrizionista</option>
+                </select>
+                <button class="btn btn--secondary btn--sm" id="changeRoleBtn" type="button">Applica</button>
+              </div>
+
+              <div class="admin-action">
+                <div class="admin-action__info">
+                  <span class="admin-action__name">Stato account</span>
+                  <span class="admin-action__desc">Disabilita o riattiva l'accesso dell'utente alla piattaforma</span>
+                </div>
+                <button class="btn btn--danger btn--sm" id="toggleAccountBtn" type="button">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+                  Disabilita account
+                </button>
+              </div>
+
+              <div class="admin-action">
+                <div class="admin-action__info">
+                  <span class="admin-action__name">Reset password</span>
+                  <span class="admin-action__desc">Genera una password temporanea valida fino al primo accesso</span>
+                </div>
+                <button class="btn btn--secondary btn--sm" id="resetPasswordBtn" type="button">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
+                  Genera password temporanea
+                </button>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- =================================================================
+             SEZIONE: STATISTICHE (report dettagliato)
+        ================================================================== -->
+        <section class="page-section" id="section-statistiche" aria-labelledby="statisticheTitle" hidden>
+          <div class="section-head">
+            <div>
+              <h1 class="section-head__title" id="statisticheTitle">Statistiche piattaforma</h1>
+              <p class="section-head__subtitle">Report aggregati su utilizzo, aderenza e crescita.</p>
+            </div>
+            <button class="btn btn--secondary btn--sm" id="exportStatsBtn" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Esporta report
+            </button>
+          </div>
+
+          <article class="card" style="margin-bottom: var(--space-md)">
+            <div class="card__header card__header--simple">
+              <h2 class="card__title">Crescita utenti — ultimi 6 mesi</h2>
+            </div>
+            <div class="line-chart-wrap">
+              <svg viewBox="0 0 600 200" class="line-chart" role="img" aria-label="Crescita utenti da 89 a 142 negli ultimi 6 mesi">
+                <line x1="0" y1="40" x2="600" y2="40" class="line-chart__grid"/>
+                <line x1="0" y1="90" x2="600" y2="90" class="line-chart__grid"/>
+                <line x1="0" y1="140" x2="600" y2="140" class="line-chart__grid"/>
+                <line x1="0" y1="190" x2="600" y2="190" class="line-chart__grid"/>
+                <polyline class="line-chart__line" fill="none" points="0,176 100,160 200,142 300,118 400,96 500,58 600,20"/>
+                <polygon class="line-chart__area" points="0,176 100,160 200,142 300,118 400,96 500,58 600,20 600,200 0,200"/>
+              </svg>
+              <div class="line-chart__labels"><span>Gen</span><span>Feb</span><span>Mar</span><span>Apr</span><span>Mag</span><span>Giu</span></div>
+            </div>
+          </article>
+
+          <div class="two-col-grid">
+            <article class="card">
+              <div class="card__header card__header--simple">
+                <h2 class="card__title">Aderenza media per ruolo professionista</h2>
+              </div>
+              <ul class="macro-compare" role="list">
+                <li>
+                  <div class="macro-compare__head"><span>Aderenza programmi (Trainer)</span><span>79%</span></div>
+                  <div class="progress-bar"><div class="progress-bar__fill progress-bar__fill--green" style="width: 79%"></div></div>
+                </li>
+                <li>
+                  <div class="macro-compare__head"><span>Aderenza piani (Nutrizionista)</span><span>74%</span></div>
+                  <div class="progress-bar"><div class="progress-bar__fill progress-bar__fill--amber" style="width: 74%"></div></div>
+                </li>
+                <li>
+                  <div class="macro-compare__head"><span>Completamento onboarding</span><span>91%</span></div>
+                  <div class="progress-bar"><div class="progress-bar__fill progress-bar__fill--green" style="width: 91%"></div></div>
+                </li>
+              </ul>
+            </article>
+
+            <article class="card">
+              <div class="card__header card__header--simple">
+                <h2 class="card__title">Rating medio per categoria</h2>
+              </div>
+              <ul class="macro-compare" role="list">
+                <li>
+                  <div class="macro-compare__head"><span>Programmi di allenamento</span><span>★ 4.7</span></div>
+                  <div class="progress-bar"><div class="progress-bar__fill progress-bar__fill--green" style="width: 94%"></div></div>
+                </li>
+                <li>
+                  <div class="macro-compare__head"><span>Piani nutrizionali</span><span>★ 4.5</span></div>
+                  <div class="progress-bar"><div class="progress-bar__fill progress-bar__fill--green" style="width: 90%"></div></div>
+                </li>
+                <li>
+                  <div class="macro-compare__head"><span>Supporto trainer/nutrizionista</span><span>★ 4.6</span></div>
+                  <div class="progress-bar"><div class="progress-bar__fill progress-bar__fill--green" style="width: 92%"></div></div>
+                </li>
+              </ul>
+            </article>
+          </div>
+        </section>
+
+        <!-- =================================================================
+             SEZIONE: CONTENUTI PUBBLICI (sola lettura)
+        ================================================================== -->
+        <section class="page-section" id="section-contenuti" aria-labelledby="contenutiTitle" hidden>
+          <div class="section-head">
+            <div>
+              <h1 class="section-head__title" id="contenutiTitle">Contenuti pubblici</h1>
+              <p class="section-head__subtitle">Programmi e piani visibili nel catalogo. Vista di sola lettura.</p>
+            </div>
+          </div>
+
+          <div class="tabs" role="tablist" aria-label="Tipo contenuto">
+            <button class="tab tab--active" role="tab" aria-selected="true" data-tab="programmi-pubblici" type="button">Programmi</button>
+            <button class="tab" role="tab" aria-selected="false" data-tab="piani-pubblici" type="button">Piani alimentari</button>
+          </div>
+
+          <div class="tab-panel tab-panel--active" id="tab-programmi-pubblici" role="tabpanel">
+            <article class="card card--flush">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead><tr><th>Programma</th><th>Trainer</th><th>Livello</th><th>Rating</th><th>Assegnazioni</th></tr></thead>
+                  <tbody>
+                    <tr><td>Full Body 3x</td><td>Marco Ferretti</td><td>Intermedio</td><td>★ 4.9</td><td>6</td></tr>
+                    <tr><td>Dimagrimento Total</td><td>Marco Ferretti</td><td>Principiante</td><td>★ 4.6</td><td>3</td></tr>
+                    <tr><td>Ipertrofia Upper</td><td>Marco Ferretti</td><td>Avanzato</td><td class="text-muted">— bozza</td><td>0</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+
+          <div class="tab-panel" id="tab-piani-pubblici" role="tabpanel" hidden>
+            <article class="card card--flush">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead><tr><th>Piano</th><th>Nutrizionista</th><th>Kcal target</th><th>Rating</th><th>Assegnazioni</th></tr></thead>
+                  <tbody>
+                    <tr><td>Piano Massa 3500kcal</td><td>Sara Bianchi</td><td>3500</td><td>★ 4.8</td><td>5</td></tr>
+                    <tr><td>Deficit 1600kcal</td><td>Sara Bianchi</td><td>1600</td><td>★ 4.5</td><td>2</td></tr>
+                    <tr><td>Mantenimento Vegano</td><td>Sara Bianchi</td><td>2200</td><td class="text-muted">— bozza</td><td>0</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- =================================================================
+             SEZIONE: FEEDBACK (moderazione)
+        ================================================================== -->
+        <section class="page-section" id="section-feedback" aria-labelledby="feedbackAdminTitle" hidden>
+          <div class="section-head">
+            <div>
+              <h1 class="section-head__title" id="feedbackAdminTitle">Feedback</h1>
+              <p class="section-head__subtitle">Tutti i feedback della piattaforma. Moderazione completa in v2.0.</p>
+            </div>
+          </div>
+
+          <article class="card card--flush">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Autore</th><th>Contenuto</th><th>Rating</th><th>Data</th><th>Stato</th><th class="data-table__actions-col"></th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td>Mario Rossi</td><td>Full Body 3x</td><td>★ 5</td><td class="text-muted">12 giu 2026</td>
+                    <td><span class="badge badge--green">Pubblicato</span></td>
+                    <td><button class="btn btn--secondary btn--xs" disabled title="Disponibile in v2.0">Modera</button></td>
+                  </tr>
+                  <tr>
+                    <td>Laura Bianchi</td><td>Deficit 1600kcal</td><td>★ 3</td><td class="text-muted">20 mag 2026</td>
+                    <td><span class="badge badge--green">Pubblicato</span></td>
+                    <td><button class="btn btn--secondary btn--xs" disabled title="Disponibile in v2.0">Modera</button></td>
+                  </tr>
+                  <tr>
+                    <td>Giuseppe Verdi</td><td>Full Body 3x</td><td>★ 5</td><td class="text-muted">2 giu 2026</td>
+                    <td><span class="badge badge--green">Pubblicato</span></td>
+                    <td><button class="btn btn--secondary btn--xs" disabled title="Disponibile in v2.0">Modera</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- =================================================================
+             SEZIONE: LOG SISTEMA
+        ================================================================== -->
+        <section class="page-section" id="section-log" aria-labelledby="logTitle" hidden>
+          <div class="section-head">
+            <div>
+              <h1 class="section-head__title" id="logTitle">Log sistema</h1>
+              <p class="section-head__subtitle">Accessi, errori ed eventi di sicurezza.</p>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <select class="select" id="filterLogType" aria-label="Filtra per tipo evento">
+              <option value="">Tutti gli eventi</option>
+              <option value="login">Login</option>
+              <option value="login-failed">Login falliti</option>
+              <option value="lockout">Lockout account</option>
+              <option value="error">Errori</option>
+            </select>
+            <input class="field__input-plain" type="date" id="filterLogDate" aria-label="Filtra per data" />
+          </div>
+
+          <article class="card card--flush">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Timestamp</th><th>Evento</th><th>Utente</th><th>Dettaglio</th></tr></thead>
+                <tbody>
+                  <tr><td class="text-muted">29 giu 2026, 08:12</td><td><span class="badge badge--green">Login</span></td><td>mario.rossi@esempio.it</td><td class="text-muted">IP 93.45.x.x</td></tr>
+                  <tr><td class="text-muted">29 giu 2026, 07:58</td><td><span class="badge badge--red-soft">Login fallito</span></td><td>sconosciuto@test.it</td><td class="text-muted">Credenziali errate</td></tr>
+                  <tr><td class="text-muted">28 giu 2026, 23:41</td><td><span class="badge badge--amber">Lockout</span></td><td>federico.tani@esempio.it</td><td class="text-muted">5 tentativi falliti — bloccato 15 min</td></tr>
+                  <tr><td class="text-muted">28 giu 2026, 19:03</td><td><span class="badge badge--green">Login</span></td><td>sara.bianchi@pforce.it</td><td class="text-muted">IP 151.20.x.x</td></tr>
+                  <tr><td class="text-muted">28 giu 2026, 14:27</td><td><span class="badge badge--red-soft">Errore</span></td><td class="text-muted">sistema</td><td class="text-muted">Timeout connessione DB (ripristinato)</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- =================================================================
+             MODAL: CONFERMA AZIONE CRITICA
+        ================================================================== -->
+        <div class="modal-backdrop" id="confirmModal" hidden>
+          <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+            <div class="modal__header">
+              <h2 class="modal__title" id="confirmModalTitle">Conferma azione</h2>
+              <button class="modal__close" id="closeConfirmModal" type="button" aria-label="Chiudi finestra">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+            <div class="modal__body">
+              <p class="modal__text" id="confirmModalText">Sei sicuro di voler procedere? Questa azione potrebbe non essere reversibile.</p>
+            </div>
+            <div class="modal__footer">
+              <button class="btn btn--secondary" id="cancelConfirm" type="button">Annulla</button>
+              <button class="btn btn--danger" id="confirmActionBtn" type="button">Conferma</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- =================================================================
+             MODAL: PASSWORD TEMPORANEA GENERATA
+        ================================================================== -->
+        <div class="modal-backdrop" id="tempPasswordModal" hidden>
+          <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tempPasswordTitle">
+            <div class="modal__header">
+              <h2 class="modal__title" id="tempPasswordTitle">Password temporanea generata</h2>
+              <button class="modal__close" id="closeTempPasswordModal" type="button" aria-label="Chiudi finestra">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+            <div class="modal__body">
+              <p class="modal__text">Comunica questa password all'utente tramite un canale sicuro. Scadrà al primo accesso.</p>
+              <div class="temp-password-box" id="tempPasswordValue">A8f2-K9pL</div>
+            </div>
+            <div class="modal__footer">
+              <button class="btn btn--secondary" id="copyTempPassword" type="button">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Copia
+              </button>
+              <button class="btn btn--primary" id="closeTempPasswordBtn" type="button">Fatto</button>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="dashboard-admin.js" defer></script>
+</body>
+</html>
